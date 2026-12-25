@@ -117,7 +117,7 @@ export async function renderDashboardView(container) {
         <div>
           <div class="hero-card__eyebrow">
             ${icon("sparkles")}
-            <span>Storyverse &middot; V0.9 Search &amp; Continuity Engine</span>
+            <span>Storyverse &middot; V1.0 Master AI Integration Ready</span>
           </div>
           <h2 class="hero-card__title">Architect Worlds &amp; Living Characters</h2>
           <p class="hero-card__desc">
@@ -381,6 +381,7 @@ export async function renderDashboardView(container) {
         <div class="metric-chips" style="gap:10px;">
           <span class="badge ${stats.open_continuity_issues ? "sev-high" : "rel-status-active"}">Open Continuity Issues: ${stats.open_continuity_issues ?? 0}</span>
           <span class="badge badge--novel">Plot Threads: ${stats.total_plot_threads ?? 0}</span>
+          <span class="badge badge--series">Pending AI Proposals: ${stats.pending_ai_proposals ?? 0}</span>
         </div>
       </section>
 

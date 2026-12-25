@@ -880,4 +880,51 @@ export const api = {
   deletePlotThread(id) {
     return request(`/api/plot-threads/${id}`, { method: "DELETE" });
   },
+
+  // Master AI Integration (V1.0)
+  getAIMeta() {
+    return request("/api/ai/meta");
+  },
+  getAIStatus() {
+    return request("/api/ai/status");
+  },
+  saveAIConfig(payload) {
+    return request("/api/ai/config", { method: "PUT", body: payload });
+  },
+  buildAIContextPackage(payload) {
+    return request("/api/ai/context-package", { method: "POST", body: payload });
+  },
+  compileCharacterAIProfile(charId, behaviorMode = "Normal Dialogue", saveLabel = "") {
+    return request(`/api/ai/characters/${charId}/profile${buildQuery({ behavior_mode: behaviorMode, save_label: saveLabel })}`);
+  },
+  getKnowledgeFirewall(charId) {
+    return request(`/api/ai/characters/${charId}/knowledge-firewall`);
+  },
+  listSavedAIProfiles(charId) {
+    return request(`/api/ai/characters/${charId}/saved-profiles`);
+  },
+  generateAIContent(payload) {
+    return request("/api/ai/generate", { method: "POST", body: payload });
+  },
+  listAISessions() {
+    return request("/api/ai/sessions");
+  },
+  createAISession(payload) {
+    return request("/api/ai/sessions", { method: "POST", body: payload });
+  },
+  listAIMessages(sessionId) {
+    return request(`/api/ai/sessions/${sessionId}/messages`);
+  },
+  deleteAISession(sessionId) {
+    return request(`/api/ai/sessions/${sessionId}`, { method: "DELETE" });
+  },
+  listAIProposals(status = "") {
+    return request(`/api/ai/proposals${buildQuery({ status })}`);
+  },
+  createAIProposal(payload) {
+    return request("/api/ai/proposals", { method: "POST", body: payload });
+  },
+  decideAIProposal(id, decision, confirm, note = "") {
+    return request(`/api/ai/proposals/${id}/decide`, { method: "POST", body: { decision, confirm, note } });
+  },
 };

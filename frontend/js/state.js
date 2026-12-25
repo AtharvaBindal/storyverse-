@@ -130,6 +130,19 @@ export const state = {
     impactType: "character",
     impactId: "",
   },
+  aiView: {
+    tab: "workspace", // "workspace" | "profiles" | "proposals" | "sessions" | "settings"
+    mode: "master_ai",
+    selectedCharIds: [],
+    chapterId: "",
+    locationId: "",
+    instructions: "",
+    isNonCanon: false,
+    lastPackage: null,
+    lastOutput: "",
+    profileCharId: "",
+    behaviorMode: "Normal Dialogue",
+  },
 };
 
 export function applyTheme(themeName) {

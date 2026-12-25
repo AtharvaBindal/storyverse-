@@ -105,7 +105,7 @@ from app.services.settings_service import get_or_create_settings
 from app.utils.time_utils import utc_now
 
 EXPORT_FORMAT = "storyverse-export"
-EXPORT_SCHEMA_VERSION = 9
+EXPORT_SCHEMA_VERSION = 10
 
 
 def export_all_data(db: Session) -> ExportDataPayload:

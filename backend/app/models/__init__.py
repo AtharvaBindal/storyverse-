@@ -1,5 +1,16 @@
 """SQLAlchemy ORM models package."""
 
+from app.models.ai import (
+    AIApprovalHistory,
+    AIContextPackage,
+    AIContextSource,
+    AIMessage,
+    AIProposal,
+    AIProviderConfig,
+    AIRetrievalLog,
+    AISession,
+    CharacterAIProfile,
+)
 from app.models.character import (
     Character,
     CharacterAbility,
@@ -113,4 +124,7 @@ __all__ = [
     "StoryRevision",
     "ContinuityRun", "ContinuityIssue", "IssueEvidence", "IssueStatusHistory",
     "PlotThread", "PlotThreadLink", "EntityMergeLog",
+    "AIProviderConfig", "CharacterAIProfile", "AISession", "AIMessage",
+    "AIContextPackage", "AIContextSource", "AIProposal", "AIApprovalHistory",
+    "AIRetrievalLog",
 ]

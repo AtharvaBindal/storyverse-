@@ -107,7 +107,7 @@ class RestoreResponse(BaseModel):
 
 class ExportDataPayload(BaseModel):
     format: str = "storyverse-export"
-    schema_version: int = 9
+    schema_version: int = 10
     app_version: str
     exported_at: datetime
     universes: list[dict[str, Any]]

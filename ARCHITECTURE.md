@@ -95,6 +95,14 @@ This document records the core technical decisions made for Storyverse V0.1 so f
 - Master-AI-ready endpoints (`/api/ai-context/character/{id}` and `/api/ai-context/chapter/{id}`) return structured, canon-tagged, source-attributed context without requiring full-database loads.
 - Export upgraded to `schema_version: 9` while preserving full import compatibility for V0.1–V0.8 JSON exports.
 
+## 15. V1.0 Master AI Integration Ready (`0010_v10_master_ai_integration`)
+- Added 9 normalized tables (`ai_provider_configs`, `character_ai_profiles`, `ai_sessions`, `ai_messages`, `ai_context_packages`, `ai_context_sources`, `ai_proposals`, `ai_approval_history`, `ai_retrieval_logs`).
+- Modular provider abstraction (`ai_providers.py`) keeps local Ollama as primary provider (zero API key) and blocks non-local OpenAI-compatible endpoints unless `external_consent_given=True`.
+- Character Knowledge Firewall isolates unlearned events from individual character voices.
+- Controlled Approval & Canon Write-Back requires `confirm=True` and archives pre-approval chapter revisions before applying prose.
+- Standalone stdlib-only MCP server (`backend/mcp_server.py`) exposes 16 read-only tools over JSON-RPC 2.0 stdio.
+- Export upgraded to `schema_version: 10` while preserving full import compatibility for V0.1–V0.9 JSON exports.
+
 
 
 

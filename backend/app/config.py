@@ -12,8 +12,8 @@ import os
 from pathlib import Path
 
 APP_NAME = "Storyverse"
-APP_VERSION = "0.9.0"
-APP_EDITION = "V0.9 — Search & Continuity Engine"
+APP_VERSION = "1.0.0"
+APP_EDITION = "V1.0 — Master AI Integration Ready"
 
 SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
 SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
@@ -509,6 +509,40 @@ PLOT_THREAD_STATUSES = (
     "Intentionally Unresolved",
     "Deferred to Future Story",
 )
+
+# V1.0 Master AI Integration constants
+AI_PROVIDERS = ("ollama", "openai_compatible", "custom")
+AI_DEFAULT_OLLAMA_URL = os.environ.get("STORYVERSE_OLLAMA_URL", "http://127.0.0.1:11434")
+AI_GENERATION_MODES = (
+    "character_dialogue",
+    "scene_generation",
+    "chapter_generation",
+    "character_simulation",
+    "master_ai",
+)
+AI_CHARACTER_MODES = (
+    "Normal Dialogue",
+    "Combat Behaviour",
+    "Political Negotiation",
+    "Emotional Conversation",
+    "Historical Recollection",
+    "Custom",
+)
+AI_PROPOSAL_TYPES = (
+    "save_draft",
+    "add_to_chapter",
+    "create_scene",
+    "create_chapter",
+    "propose_lore",
+    "propose_event",
+    "propose_character_note",
+)
+AI_PROPOSAL_STATUSES = ("pending", "approved", "rejected")
+AI_MODEL_HARDWARE_GUIDANCE = [
+    {"tier": "Lightweight (8–16 GB RAM, integrated GPU)", "examples": "llama3.2:3b, qwen2.5:3b, phi3:mini", "note": "Fastest on CPU/integrated graphics; good for summaries and short dialogue."},
+    {"tier": "Balanced (16 GB RAM, CPU/GPU)", "examples": "llama3.1:8b, qwen2.5:7b, mistral:7b", "note": "Good balance of coherence and memory; expect slower token speeds without a dedicated GPU."},
+    {"tier": "Heavy (32 GB+ RAM or dedicated GPU)", "examples": "qwen2.5:14b, gemma2:27b", "note": "Not recommended for 16 GB integrated-graphics laptops."},
+]
 
 MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_IMAGE_EXTENSIONS = {

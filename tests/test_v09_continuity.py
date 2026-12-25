@@ -84,7 +84,7 @@ def test_v09_search_graph_continuity_and_transfer(client):
     dash = client.get("/api/dashboard").json()["stats"]
     assert dash["total_plot_threads"] == 1
     exported = client.get("/api/data/export").json()
-    assert exported["schema_version"] == 9
+    assert exported["schema_version"] >= 9
     assert len(exported["plot_threads"]) == 1
     assert len(exported["continuity_issues"]) >= 5
     imp = client.post("/api/data/import", json={"payload": exported, "duplicate_strategy": "skip"})

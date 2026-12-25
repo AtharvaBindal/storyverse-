@@ -112,6 +112,7 @@ class DashboardStats(BaseModel):
     total_word_count: int = 0
     open_continuity_issues: int = 0
     total_plot_threads: int = 0
+    pending_ai_proposals: int = 0
     characters_by_category: dict[str, int] = Field(default_factory=dict)
     characters_by_status: dict[str, int] = Field(default_factory=dict)
     unassigned_projects: int

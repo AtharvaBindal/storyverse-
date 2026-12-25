@@ -7,6 +7,7 @@ from datetime import timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.models.ai import AIProposal
 from app.models.character import Character
 from app.models.continuity import ContinuityIssue, PlotThread
 from app.models.lore import LoreEntry
@@ -259,6 +260,7 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         db.scalar(select(func.count(ContinuityIssue.id)).where(ContinuityIssue.status.in_(["New", "Under Review", "Confirmed", "Needs More Information"]))) or 0
     )
     total_plot_threads = int(db.scalar(select(func.count(PlotThread.id))) or 0)
+    pending_ai_proposals = int(db.scalar(select(func.count(AIProposal.id)).where(AIProposal.status == "pending")) or 0)
     recent_lineages = []
     for bl in db.scalars(select(Bloodline).order_by(Bloodline.updated_at.desc(), Bloodline.id.desc()).limit(6)).all():
         uni = db.get(Universe, bl.universe_id) if bl.universe_id else None
@@ -397,6 +399,7 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         total_word_count=total_word_count,
         open_continuity_issues=open_continuity_issues,
         total_plot_threads=total_plot_threads,
+        pending_ai_proposals=pending_ai_proposals,
         characters_by_category=chars_by_category,
         characters_by_status=chars_by_status,
         unassigned_projects=unassigned_projects,

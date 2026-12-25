@@ -12,6 +12,7 @@ import { renderRelationshipsView } from "./views/relationships.js";
 import { renderTimelineView } from "./views/timeline.js";
 import { renderStoriesView } from "./views/stories.js";
 import { renderContinuityView } from "./views/continuity.js";
+import { renderAIStudioView } from "./views/ai_studio.js";
 import { renderSettingsView } from "./views/settings.js";
 import { FUTURE_MODULES, renderPlaceholderView } from "./views/placeholder.js";
 
@@ -52,6 +53,10 @@ const ROUTE_META = {
     title: "Search & Continuity Engine",
     subtitle: "Global FTS5 search, knowledge graph, continuity audits, plot threads, and impact analysis",
   },
+  ai: {
+    title: "Master AI Studio",
+    subtitle: "Local Ollama integration, context inspection, knowledge firewall, proposals & MCP",
+  },
   settings: {
     title: "Settings",
     subtitle: "Appearance, database backups, JSON transfer, and system info",
@@ -89,6 +94,7 @@ export function navigate(route, options = {}) {
   if (options.storyProjectId !== undefined) state.storiesView.selectedProjectId = options.storyProjectId;
   if (options.chapterId !== undefined) state.storiesView.selectedChapterId = options.chapterId;
   if (options.continuityTab) state.continuityView.tab = options.continuityTab;
+  if (options.aiTab) state.aiView.tab = options.aiTab;
 
   if (window.location.hash !== `#${cleanRoute}`) {
     window.location.hash = `#${cleanRoute}`;
@@ -134,6 +140,8 @@ export async function renderCurrentRoute() {
     await renderStoriesView(container);
   } else if (route === "continuity") {
     await renderContinuityView(container);
+  } else if (route === "ai") {
+    await renderAIStudioView(container);
   } else if (route === "settings") {
     await renderSettingsView(container);
   } else if (FUTURE_MODULES[route]) {
