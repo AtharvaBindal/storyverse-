@@ -116,7 +116,7 @@ def test_v08_story_chapter_scene_editor_and_transfer(client):
     assert prog["total_chapters"] == 3
     assert prog["total_words"] >= 4000
     exported = client.get("/api/data/export").json()
-    assert exported["schema_version"] == 8
+    assert exported["schema_version"] >= 8
     assert len(exported["chapters"]) == 3
     imp_all = client.post("/api/data/import", json={"payload": exported, "duplicate_strategy": "skip"})
     assert imp_all.status_code == 200

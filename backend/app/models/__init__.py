@@ -15,6 +15,15 @@ from app.models.character import (
     CharacterPsychology,
     CharacterSkill,
 )
+from app.models.continuity import (
+    ContinuityIssue,
+    ContinuityRun,
+    EntityMergeLog,
+    IssueEvidence,
+    IssueStatusHistory,
+    PlotThread,
+    PlotThreadLink,
+)
 from app.models.lore import (
     ArtifactHistoryEvent,
     LoreCategory,
@@ -102,4 +111,6 @@ __all__ = [
     "ProjectStructureLabel", "Chapter", "ChapterContent", "ChapterTreatment",
     "TreatmentTemplate", "Scene", "SceneParticipant", "StoryEntityLink",
     "StoryRevision",
+    "ContinuityRun", "ContinuityIssue", "IssueEvidence", "IssueStatusHistory",
+    "PlotThread", "PlotThreadLink", "EntityMergeLog",
 ]

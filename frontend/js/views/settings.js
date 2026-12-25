@@ -130,7 +130,7 @@ export async function renderSettingsView(container) {
             </div>
             <div class="kv-row">
               <span class="kv-row__key">Database Contents</span>
-              <span class="kv-row__val">${info.universe_count} univ, ${info.project_count} proj, ${info.character_count ?? 0} char, ${info.location_count ?? 0} loc, ${info.lore_count ?? 0} lore, ${info.chapter_count ?? 0} ch (${(info.total_word_count ?? 0).toLocaleString()} words)</span>
+              <span class="kv-row__val">${info.universe_count} univ, ${info.project_count} proj, ${info.character_count ?? 0} char, ${info.location_count ?? 0} loc, ${info.lore_count ?? 0} lore, ${info.chapter_count ?? 0} ch, ${info.event_count ?? 0} ev</span>
             </div>
             <div class="kv-row">
               <span class="kv-row__key">Total Storage Used</span>

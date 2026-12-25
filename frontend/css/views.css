@@ -1920,6 +1920,30 @@
   overflow: auto;
 }
 
+/* ==================== V0.9 SEARCH & CONTINUITY ENGINE ==================== */
+
+.sev-critical { background: rgba(244, 63, 94, 0.25); border-color: rgba(251, 113, 133, 0.6); color: #ffe4e6; }
+.sev-high { background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.55); color: #ffedd5; }
+.sev-medium { background: rgba(251, 191, 36, 0.18); border-color: rgba(251, 191, 36, 0.48); color: #fef3c7; }
+.sev-low { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.42); color: #e0f2fe; }
+.sev-informational { background: rgba(148, 163, 184, 0.16); border-color: rgba(148, 163, 184, 0.35); color: #e2e8f0; }
+
+mark.search-hl {
+  background: rgba(168, 85, 247, 0.38);
+  color: #ffffff;
+  padding: 0 3px;
+  border-radius: 3px;
+}
+
+.evidence-box {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: rgba(6, 10, 26, 0.65);
+  font-size: 0.82rem;
+}
+
+
 
 
 

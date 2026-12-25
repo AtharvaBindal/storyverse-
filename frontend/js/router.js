@@ -11,6 +11,7 @@ import { renderLoreView } from "./views/lore.js";
 import { renderRelationshipsView } from "./views/relationships.js";
 import { renderTimelineView } from "./views/timeline.js";
 import { renderStoriesView } from "./views/stories.js";
+import { renderContinuityView } from "./views/continuity.js";
 import { renderSettingsView } from "./views/settings.js";
 import { FUTURE_MODULES, renderPlaceholderView } from "./views/placeholder.js";
 
@@ -48,8 +49,8 @@ const ROUTE_META = {
     subtitle: "Write chapters, scenes, treatments, revisions, and track book progress",
   },
   continuity: {
-    title: "Continuity",
-    subtitle: "Planned for an upcoming Storyverse release",
+    title: "Search & Continuity Engine",
+    subtitle: "Global FTS5 search, knowledge graph, continuity audits, plot threads, and impact analysis",
   },
   settings: {
     title: "Settings",
@@ -87,6 +88,7 @@ export function navigate(route, options = {}) {
   if (options.timelineCharId !== undefined) state.timelineView.characterId = options.timelineCharId;
   if (options.storyProjectId !== undefined) state.storiesView.selectedProjectId = options.storyProjectId;
   if (options.chapterId !== undefined) state.storiesView.selectedChapterId = options.chapterId;
+  if (options.continuityTab) state.continuityView.tab = options.continuityTab;
 
   if (window.location.hash !== `#${cleanRoute}`) {
     window.location.hash = `#${cleanRoute}`;
@@ -130,6 +132,8 @@ export async function renderCurrentRoute() {
     await renderTimelineView(container);
   } else if (route === "stories") {
     await renderStoriesView(container);
+  } else if (route === "continuity") {
+    await renderContinuityView(container);
   } else if (route === "settings") {
     await renderSettingsView(container);
   } else if (FUTURE_MODULES[route]) {

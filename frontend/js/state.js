@@ -115,6 +115,21 @@ export const state = {
     page: 0,
     pageSize: 40,
   },
+  continuityView: {
+    tab: "search", // "search" | "issues" | "graph" | "threads" | "canon" | "reports" | "impact" | "duplicates" | "runs"
+    q: "",
+    entityType: "",
+    universeId: "",
+    canonStatus: "",
+    issueCategory: "",
+    issueSeverity: "",
+    issueStatus: "",
+    issueSearch: "",
+    focusNode: "",
+    reportCharId: "",
+    impactType: "character",
+    impactId: "",
+  },
 };
 
 export function applyTheme(themeName) {

@@ -117,7 +117,7 @@ export async function renderDashboardView(container) {
         <div>
           <div class="hero-card__eyebrow">
             ${icon("sparkles")}
-            <span>Storyverse &middot; V0.8 Story &amp; Chapter Manager</span>
+            <span>Storyverse &middot; V0.9 Search &amp; Continuity Engine</span>
           </div>
           <h2 class="hero-card__title">Architect Worlds &amp; Living Characters</h2>
           <p class="hero-card__desc">
@@ -366,6 +366,24 @@ export async function renderDashboardView(container) {
         </div>
       </section>
 
+      <!-- Search & Continuity Snapshot -->
+      <section class="panel panel__body--padded">
+        <div class="section-bar" style="margin-bottom:14px;">
+          <div>
+            <h3 class="panel__title">Search &amp; Continuity Engine</h3>
+            <p class="panel__subtitle">Unified FTS5 search, evidence-based rule checks, and plot thread tracking</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn--secondary btn--sm" data-nav-cont="search">${icon("search")} <span>Global Search</span></button>
+            <button type="button" class="btn btn--ghost btn--sm" data-nav-cont="issues">${icon("shield")} <span>Issues (${stats.open_continuity_issues ?? 0})</span></button>
+          </div>
+        </div>
+        <div class="metric-chips" style="gap:10px;">
+          <span class="badge ${stats.open_continuity_issues ? "sev-high" : "rel-status-active"}">Open Continuity Issues: ${stats.open_continuity_issues ?? 0}</span>
+          <span class="badge badge--novel">Plot Threads: ${stats.total_plot_threads ?? 0}</span>
+        </div>
+      </section>
+
       <!-- Recent Activity & Recently Accessed -->
       <section class="dashboard-grid">
         <article class="panel">
@@ -432,6 +450,9 @@ export async function renderDashboardView(container) {
   });
   container.querySelectorAll("[data-nav-stories]").forEach((b) => {
     b.addEventListener("click", () => navigate("stories", { chapterId: null }));
+  });
+  container.querySelectorAll("[data-nav-cont]").forEach((b) => {
+    b.addEventListener("click", () => navigate("continuity", { continuityTab: b.dataset.navCont }));
   });
   container.querySelector('[data-action="search-all"]')?.addEventListener("click", () => {
     navigate("universes", { tab: "search", resetHierarchy: true });

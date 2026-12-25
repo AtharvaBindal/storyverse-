@@ -110,6 +110,8 @@ class DashboardStats(BaseModel):
     total_chapters: int = 0
     total_scenes: int = 0
     total_word_count: int = 0
+    open_continuity_issues: int = 0
+    total_plot_threads: int = 0
     characters_by_category: dict[str, int] = Field(default_factory=dict)
     characters_by_status: dict[str, int] = Field(default_factory=dict)
     unassigned_projects: int

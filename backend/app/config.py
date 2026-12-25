@@ -12,8 +12,8 @@ import os
 from pathlib import Path
 
 APP_NAME = "Storyverse"
-APP_VERSION = "0.8.0"
-APP_EDITION = "V0.8 — Story & Chapter Manager"
+APP_VERSION = "0.9.0"
+APP_EDITION = "V0.9 — Search & Continuity Engine"
 
 SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
 SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
@@ -467,6 +467,47 @@ CHRONOLOGY_MODES = (
     "Alternate Timeline",
     "Time Loop",
     "Non-Linear",
+)
+
+# V0.9 Search & Continuity Engine constants
+ISSUE_CATEGORIES = ("Character", "Knowledge", "Timeline", "World", "Lore", "Story")
+ISSUE_SEVERITIES = ("Critical", "High", "Medium", "Low", "Informational")
+ISSUE_CONFIDENCES = (
+    "Confirmed conflict",
+    "Strong potential conflict",
+    "Possible conflict",
+    "Needs manual review",
+)
+ISSUE_STATUSES = (
+    "New",
+    "Under Review",
+    "Confirmed",
+    "Intentional",
+    "Resolved",
+    "Dismissed",
+    "Needs More Information",
+)
+PLOT_THREAD_CATEGORIES = (
+    "Mystery",
+    "Foreshadowing",
+    "Unresolved Conflict",
+    "Character Goal",
+    "Promise",
+    "Secret",
+    "Prophecy",
+    "Investigation",
+    "Setup & Payoff",
+    "Long-Term Arc",
+)
+PLOT_THREAD_STATUSES = (
+    "Planned",
+    "Introduced",
+    "Developing",
+    "Complicated",
+    "Resolved",
+    "Abandoned",
+    "Intentionally Unresolved",
+    "Deferred to Future Story",
 )
 
 MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB

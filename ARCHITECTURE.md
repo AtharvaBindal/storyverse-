@@ -88,6 +88,13 @@ This document records the core technical decisions made for Storyverse V0.1 so f
 - Revision restore auto-archives the current draft before replacing it.
 - Export upgraded to `schema_version: 8` while preserving full import compatibility for V0.1–V0.7 JSON exports.
 
+## 14. V0.9 Search & Continuity Engine (`0009_v09_search_continuity_engine`)
+- Added 7 normalized tables (`continuity_runs`, `continuity_issues`, `issue_evidence`, `issue_status_history`, `plot_threads`, `plot_thread_links`, `entity_merge_logs`) plus the unified **SQLite FTS5** virtual table `global_search_fts`.
+- Deterministic issue `fingerprint` preserves author decisions (`Intentional`, `Resolved`, `Dismissed`) and explanations across re-scans.
+- Every finding requires traceable `issue_evidence` rows linked to source records.
+- Master-AI-ready endpoints (`/api/ai-context/character/{id}` and `/api/ai-context/chapter/{id}`) return structured, canon-tagged, source-attributed context without requiring full-database loads.
+- Export upgraded to `schema_version: 9` while preserving full import compatibility for V0.1–V0.8 JSON exports.
+
 
 
 

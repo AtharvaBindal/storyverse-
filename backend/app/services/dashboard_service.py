@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.character import Character
+from app.models.continuity import ContinuityIssue, PlotThread
 from app.models.lore import LoreEntry
 from app.models.part import Part
 from app.models.project import Project
@@ -254,6 +255,10 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
     total_chapters = int(db.scalar(select(func.count(Chapter.id))) or 0)
     total_scenes = int(db.scalar(select(func.count(Scene.id))) or 0)
     total_word_count = int(db.scalar(select(func.coalesce(func.sum(Chapter.word_count), 0))) or 0)
+    open_continuity_issues = int(
+        db.scalar(select(func.count(ContinuityIssue.id)).where(ContinuityIssue.status.in_(["New", "Under Review", "Confirmed", "Needs More Information"]))) or 0
+    )
+    total_plot_threads = int(db.scalar(select(func.count(PlotThread.id))) or 0)
     recent_lineages = []
     for bl in db.scalars(select(Bloodline).order_by(Bloodline.updated_at.desc(), Bloodline.id.desc()).limit(6)).all():
         uni = db.get(Universe, bl.universe_id) if bl.universe_id else None
@@ -390,6 +395,8 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         total_chapters=total_chapters,
         total_scenes=total_scenes,
         total_word_count=total_word_count,
+        open_continuity_issues=open_continuity_issues,
+        total_plot_threads=total_plot_threads,
         characters_by_category=chars_by_category,
         characters_by_status=chars_by_status,
         unassigned_projects=unassigned_projects,

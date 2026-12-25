@@ -32,6 +32,7 @@ from app.models.character import (
     CharacterPsychology,
     CharacterSkill,
 )
+from app.models.continuity import ContinuityIssue, PlotThread
 from app.models.lore import (
     ArtifactHistoryEvent,
     LoreCategory,
@@ -104,7 +105,7 @@ from app.services.settings_service import get_or_create_settings
 from app.utils.time_utils import utc_now
 
 EXPORT_FORMAT = "storyverse-export"
-EXPORT_SCHEMA_VERSION = 8
+EXPORT_SCHEMA_VERSION = 9
 
 
 def export_all_data(db: Session) -> ExportDataPayload:
@@ -706,6 +707,20 @@ def export_all_data(db: Session) -> ExportDataPayload:
         character_knowledge_records=knowledge_export,
         chapters=chapters_export,
         treatment_templates=templates_export,
+        plot_threads=[
+            {"universe_export_id": pt.universe_id, "name": pt.name, "description": pt.description,
+             "category": pt.category, "importance": pt.importance, "status": pt.status,
+             "first_introduction": pt.first_introduction, "expected_payoff": pt.expected_payoff,
+             "actual_resolution": pt.actual_resolution, "notes": pt.notes}
+            for pt in db.scalars(select(PlotThread)).all()
+        ],
+        continuity_issues=[
+            {"fingerprint": i.fingerprint, "category": i.category, "rule_code": i.rule_code,
+             "title": i.title, "explanation": i.explanation, "severity": i.severity,
+             "confidence": i.confidence, "status": i.status,
+             "intentional_explanation": i.intentional_explanation, "investigation_notes": i.investigation_notes}
+            for i in db.scalars(select(ContinuityIssue)).all()
+        ],
         settings={"theme": settings.theme},
     )
 
@@ -1873,6 +1888,20 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
                     created_at=now,
                 ))
         ch_imp += 1
+
+    # 11. Plot Threads (V0.9)
+    for pt_item in request.payload.get("plot_threads", []) or []:
+        if isinstance(pt_item, dict) and str(pt_item.get("name", "")).strip():
+            tu = uni_export_map.get(pt_item.get("universe_export_id"))
+            tuid = tu.id if tu else None
+            if not db.scalar(select(PlotThread).where(PlotThread.universe_id == tuid, PlotThread.name.ilike(pt_item["name"].strip()))):
+                db.add(PlotThread(
+                    universe_id=tuid, name=pt_item["name"].strip(), description=pt_item.get("description", ""),
+                    category=pt_item.get("category", "Mystery"), importance=pt_item.get("importance", "Secondary"),
+                    status=pt_item.get("status", "Planned"), first_introduction=pt_item.get("first_introduction", ""),
+                    expected_payoff=pt_item.get("expected_payoff", ""), actual_resolution=pt_item.get("actual_resolution", ""),
+                    notes=pt_item.get("notes", ""), created_at=now, updated_at=now,
+                ))
 
     if request.import_theme and imported_theme:
         settings = get_or_create_settings(db)

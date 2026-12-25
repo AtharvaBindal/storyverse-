@@ -833,4 +833,51 @@ export const api = {
   restoreRevision(revId) {
     return request(`/api/revisions/${revId}/restore`, { method: "POST" });
   },
+
+  // Search & Continuity Engine (V0.9)
+  globalSearch({ q = "", universeId = "", entityType = "", canonStatus = "", limit = 80 } = {}) {
+    return request(`/api/global-search${buildQuery({ q, universe_id: universeId, entity_type: entityType, canon_status: canonStatus, limit })}`);
+  },
+  reindexGlobalSearch() {
+    return request("/api/global-search/reindex", { method: "POST" });
+  },
+  getKnowledgeGraph({ focusType = "", focusId = "", maxNodes = 45 } = {}) {
+    return request(`/api/knowledge-graph${buildQuery({ focus_type: focusType, focus_id: focusId, max_nodes: maxNodes })}`);
+  },
+  runContinuityScan(payload) {
+    return request("/api/continuity/scan", { method: "POST", body: payload });
+  },
+  listContinuityRuns() {
+    return request("/api/continuity/runs");
+  },
+  listContinuityIssues({ category = "", severity = "", status = "", search = "" } = {}) {
+    return request(`/api/continuity/issues${buildQuery({ category, severity, status, search })}`);
+  },
+  updateContinuityIssue(id, payload) {
+    return request(`/api/continuity/issues/${id}`, { method: "PATCH", body: payload });
+  },
+  getCharacterContinuityReport(charId) {
+    return request(`/api/continuity/character-report/${charId}`);
+  },
+  getCanonAudit() {
+    return request("/api/continuity/canon-audit");
+  },
+  getChangeImpact(entityType, entityId) {
+    return request(`/api/continuity/impact${buildQuery({ entity_type: entityType, entity_id: entityId })}`);
+  },
+  getDuplicatesAndOrphans() {
+    return request("/api/continuity/duplicates-orphans");
+  },
+  listPlotThreads({ status = "", category = "" } = {}) {
+    return request(`/api/plot-threads${buildQuery({ status, category })}`);
+  },
+  createPlotThread(payload) {
+    return request("/api/plot-threads", { method: "POST", body: payload });
+  },
+  updatePlotThread(id, payload) {
+    return request(`/api/plot-threads/${id}`, { method: "PATCH", body: payload });
+  },
+  deletePlotThread(id) {
+    return request(`/api/plot-threads/${id}`, { method: "DELETE" });
+  },
 };

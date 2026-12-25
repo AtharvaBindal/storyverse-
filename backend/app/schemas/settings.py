@@ -107,7 +107,7 @@ class RestoreResponse(BaseModel):
 
 class ExportDataPayload(BaseModel):
     format: str = "storyverse-export"
-    schema_version: int = 8
+    schema_version: int = 9
     app_version: str
     exported_at: datetime
     universes: list[dict[str, Any]]
@@ -138,6 +138,8 @@ class ExportDataPayload(BaseModel):
     character_knowledge_records: list[dict[str, Any]] = Field(default_factory=list)
     chapters: list[dict[str, Any]] = Field(default_factory=list)
     treatment_templates: list[dict[str, Any]] = Field(default_factory=list)
+    plot_threads: list[dict[str, Any]] = Field(default_factory=list)
+    continuity_issues: list[dict[str, Any]] = Field(default_factory=list)
     settings: dict[str, Any] | None = None
 
 
