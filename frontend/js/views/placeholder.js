@@ -118,7 +118,7 @@ export function renderPlaceholderView(container, moduleInfo) {
         <div class="callout callout--info" style="text-align:left; max-width:560px; margin:0 auto 26px;">
           ${icon("info")}
           <div>
-            <strong>Storyverse V0.7</strong> includes Universes, Series, Books, Parts, Character Studio, World Builder, Lore Database, Relationships &amp; Bloodlines, and Timeline &amp; Temporal Canon. This module will be added in a future release without losing any of your existing data.
+            <strong>Storyverse V0.8</strong> includes Universes, Series, Books, Parts, Character Studio, World Builder, Lore Database, Relationships &amp; Bloodlines, Timeline &amp; Temporal Canon, and the Story &amp; Chapter Manager. Continuity AI analysis will arrive in V0.9.
           </div>
         </div>
         <div class="empty-state__actions">

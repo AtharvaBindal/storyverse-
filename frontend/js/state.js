@@ -104,6 +104,17 @@ export const state = {
     page: 0,
     pageSize: 30,
   },
+  storiesView: {
+    selectedProjectId: null,
+    selectedChapterId: null,
+    editorTab: "prose", // "overview" | "prose" | "scenes" | "treatment" | "continuity" | "revisions"
+    distractionFree: false,
+    search: "",
+    statusFilter: "",
+    sort: "number_asc",
+    page: 0,
+    pageSize: 40,
+  },
 };
 
 export function applyTheme(themeName) {

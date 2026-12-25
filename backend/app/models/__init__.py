@@ -40,6 +40,17 @@ from app.models.relationship import (
 )
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
+from app.models.story import (
+    Chapter,
+    ChapterContent,
+    ChapterTreatment,
+    ProjectStructureLabel,
+    Scene,
+    SceneParticipant,
+    StoryEntityLink,
+    StoryRevision,
+    TreatmentTemplate,
+)
 from app.models.timeline import (
     CharacterExperiencedTime,
     CharacterKnowledgeRecord,
@@ -88,4 +99,7 @@ __all__ = [
     "TimeSystem", "TimeUnit", "TimeConversion", "Timeline", "Event",
     "TimelineEvent", "EventTimestamp", "EventParticipant", "EventRelationship",
     "ChronologySource", "CharacterExperiencedTime", "CharacterKnowledgeRecord",
+    "ProjectStructureLabel", "Chapter", "ChapterContent", "ChapterTreatment",
+    "TreatmentTemplate", "Scene", "SceneParticipant", "StoryEntityLink",
+    "StoryRevision",
 ]

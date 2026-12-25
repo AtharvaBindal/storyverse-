@@ -80,6 +80,14 @@ This document records the core technical decisions made for Storyverse V0.1 so f
 - Knowledge boundary guarantee: creating an event NEVER auto-creates a `character_knowledge_records` row.
 - Export upgraded to `schema_version: 7` while preserving full import compatibility for V0.1–V0.6 JSON exports.
 
+## 13. V0.8 Story & Chapter Manager (`0008_v08_story_chapter_manager`)
+- Added 9 normalized tables (`project_structure_labels`, `chapters`, `chapter_content`, `chapter_treatments`, `treatment_templates`, `scenes`, `scene_participants`, `story_entity_links`, `story_revisions`).
+- Preserves three independent orderings: book/publication order (`chapter_number`), narrative/reading order (`reading_order_num`), and fictional chronology (`timeline_id`, `chronology_label`, `narrative_type`, `is_nonlinear`).
+- Keeps Synopsis, Structured Treatment, Prose Draft, Author Notes, Continuity Notes, and Revision Notes in separate columns/tables.
+- Autosave enforces optimistic concurrency (`expected_version_seq`) returning `HTTP 409 Conflict` instead of silently overwriting newer edits.
+- Revision restore auto-archives the current draft before replacing it.
+- Export upgraded to `schema_version: 8` while preserving full import compatibility for V0.1–V0.7 JSON exports.
+
 
 
 

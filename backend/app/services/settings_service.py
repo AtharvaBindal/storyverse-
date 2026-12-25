@@ -15,6 +15,7 @@ from app.models.project import Project
 from app.models.relationship import Bloodline, CharacterRelationship
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
+from app.models.story import Chapter, Scene
 from app.models.timeline import Event, Timeline, TimeSystem
 from app.models.universe import Universe
 from app.models.world import Civilization, Location, Species
@@ -81,6 +82,9 @@ def get_app_info(db: Session) -> AppInfoResponse:
     event_count = int(db.scalar(select(func.count(Event.id))) or 0)
     timeline_count = int(db.scalar(select(func.count(Timeline.id))) or 0)
     time_system_count = int(db.scalar(select(func.count(TimeSystem.id))) or 0)
+    chapter_count = int(db.scalar(select(func.count(Chapter.id))) or 0)
+    scene_count = int(db.scalar(select(func.count(Scene.id))) or 0)
+    total_word_count = int(db.scalar(select(func.coalesce(func.sum(Chapter.word_count), 0))) or 0)
     return AppInfoResponse(
         app_name=config.APP_NAME,
         version=config.APP_VERSION,
@@ -114,6 +118,9 @@ def get_app_info(db: Session) -> AppInfoResponse:
         event_count=event_count,
         timeline_count=timeline_count,
         time_system_count=time_system_count,
+        chapter_count=chapter_count,
+        scene_count=scene_count,
+        total_word_count=total_word_count,
     )
 
 

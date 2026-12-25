@@ -56,6 +56,7 @@ from app.models.relationship import (
     RelationshipType,
 )
 from app.models.series import Series
+from app.models.story import Chapter, ChapterContent, ChapterTreatment, Scene, StoryRevision, TreatmentTemplate
 from app.models.timeline import (
     CharacterExperiencedTime,
     CharacterKnowledgeRecord,
@@ -103,7 +104,7 @@ from app.services.settings_service import get_or_create_settings
 from app.utils.time_utils import utc_now
 
 EXPORT_FORMAT = "storyverse-export"
-EXPORT_SCHEMA_VERSION = 7
+EXPORT_SCHEMA_VERSION = 8
 
 
 def export_all_data(db: Session) -> ExportDataPayload:
@@ -609,6 +610,69 @@ def export_all_data(db: Session) -> ExportDataPayload:
         for k in db.scalars(select(CharacterKnowledgeRecord)).all()
     ]
 
+    # Story & Chapter Manager (V0.8)
+    templates_export = [
+        {"name": t.name, "description": t.description, "sections": json.loads(t.sections_json or "[]")}
+        for t in db.scalars(select(TreatmentTemplate)).all()
+    ]
+    chapters_export = []
+    for ch in db.scalars(select(Chapter).order_by(Chapter.project_id.asc(), Chapter.chapter_number.asc())).all():
+        cc = db.scalar(select(ChapterContent).where(ChapterContent.chapter_id == ch.id))
+        ct = db.scalar(select(ChapterTreatment).where(ChapterTreatment.chapter_id == ch.id))
+        scenes_ex = [
+            {
+                "scene_number": s.scene_number, "title": s.title, "summary": s.summary,
+                "purpose": s.purpose, "location_export_id": s.location_id, "event_export_id": s.event_id,
+                "time_system_export_id": s.time_system_id, "time_label": s.time_label,
+                "chronology_type": s.chronology_type, "pov_character_export_id": s.pov_character_id,
+                "narrative_perspective": s.narrative_perspective, "tense": s.tense,
+                "narrator_label": s.narrator_label, "tone": s.tone, "status": s.status,
+                "draft_html": s.draft_html, "draft_text": s.draft_text, "word_count": s.word_count,
+                "notes": s.notes,
+            }
+            for s in db.scalars(select(Scene).where(Scene.chapter_id == ch.id).order_by(Scene.scene_number.asc())).all()
+        ]
+        revs_ex = [
+            {
+                "revision_number": rv.revision_number, "revision_label": rv.revision_label,
+                "is_alternate_draft": rv.is_alternate_draft, "content_html": rv.content_html,
+                "content_text": rv.content_text, "word_count": rv.word_count,
+                "revision_notes": rv.revision_notes,
+            }
+            for rv in db.scalars(select(StoryRevision).where(StoryRevision.scope_type == "chapter", StoryRevision.scope_id == ch.id)).all()
+        ]
+        chapters_export.append({
+            "export_id": ch.id, "project_export_id": ch.project_id, "part_export_id": ch.part_id,
+            "chapter_code": ch.chapter_code, "title": ch.title, "chapter_number": ch.chapter_number,
+            "reading_order_num": ch.reading_order_num, "description": ch.description, "summary": ch.summary,
+            "status": ch.status, "importance": ch.importance, "canon_status": ch.canon_status,
+            "tags": ch.tags, "word_count": ch.word_count, "char_count": ch.char_count,
+            "pov_mode": ch.pov_mode, "narrative_perspective": ch.narrative_perspective,
+            "tense": ch.tense, "narrator_label": ch.narrator_label, "tone": ch.tone,
+            "primary_character_export_id": ch.primary_character_id,
+            "timeline_export_id": ch.timeline_id, "chronology_label": ch.chronology_label,
+            "narrative_type": ch.narrative_type, "is_nonlinear": ch.is_nonlinear,
+            "content": {
+                "synopsis": cc.synopsis if cc else "", "prose_html": cc.prose_html if cc else "",
+                "prose_text": cc.prose_text if cc else "", "author_notes": cc.author_notes if cc else "",
+                "continuity_notes": cc.continuity_notes if cc else "", "revision_notes": cc.revision_notes if cc else "",
+            },
+            "treatment": {
+                "template_name": ct.template_name if ct else "Standard Treatment",
+                "one_paragraph_outline": ct.one_paragraph_outline if ct else "",
+                "detailed_treatment": ct.detailed_treatment if ct else "",
+                "scene_by_scene_treatment": ct.scene_by_scene_treatment if ct else "",
+                "character_focus_treatment": ct.character_focus_treatment if ct else "",
+                "plot_focus_treatment": ct.plot_focus_treatment if ct else "",
+                "conflict_resolution": ct.conflict_resolution if ct else "",
+                "objectives": ct.objectives if ct else "", "setup_payoff": ct.setup_payoff if ct else "",
+                "foreshadowing": ct.foreshadowing if ct else "", "revelations": ct.revelations if ct else "",
+                "emotional_progression": ct.emotional_progression if ct else "",
+                "consequences": ct.consequences if ct else "",
+            },
+            "scenes": scenes_ex, "revisions": revs_ex,
+        })
+
     return ExportDataPayload(
         format=EXPORT_FORMAT,
         schema_version=EXPORT_SCHEMA_VERSION,
@@ -640,6 +704,8 @@ def export_all_data(db: Session) -> ExportDataPayload:
         event_relationships=ev_rels_export,
         character_experienced_time=exp_time_export,
         character_knowledge_records=knowledge_export,
+        chapters=chapters_export,
+        treatment_templates=templates_export,
         settings={"theme": settings.theme},
     )
 
@@ -1716,6 +1782,98 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
                 notes=k.get("notes", ""), created_at=now, updated_at=now,
             ))
 
+    # 10. Story & Chapter Manager (V0.8)
+    ch_imp = 0
+    for tmpl in request.payload.get("treatment_templates", []) or []:
+        if isinstance(tmpl, dict) and str(tmpl.get("name", "")).strip():
+            nm = tmpl["name"].strip()
+            if db.scalar(select(TreatmentTemplate).where(TreatmentTemplate.name.ilike(nm))) is None:
+                db.add(TreatmentTemplate(
+                    name=nm, description=tmpl.get("description", ""),
+                    sections_json=json.dumps(tmpl.get("sections", []), ensure_ascii=False), created_at=now,
+                ))
+    for item in request.payload.get("chapters", []) or []:
+        if not isinstance(item, dict) or not str(item.get("title", "")).strip():
+            continue
+        proj_obj = proj_export_map.get(item.get("project_export_id"))
+        if not proj_obj:
+            continue
+        raw_title = item["title"].strip()
+        ex_ch = db.scalar(select(Chapter).where(Chapter.project_id == proj_obj.id, Chapter.title.ilike(raw_title)))
+        if ex_ch and request.duplicate_strategy == "skip":
+            continue
+        nch = Chapter(
+            project_id=proj_obj.id,
+            part_id=part_export_map[item["part_export_id"]].id if item.get("part_export_id") in part_export_map else None,
+            chapter_code=item.get("chapter_code", ""),
+            title=f"{raw_title} (Imported)" if ex_ch else raw_title,
+            chapter_number=item.get("chapter_number", 1),
+            reading_order_num=item.get("reading_order_num"),
+            description=item.get("description", ""), summary=item.get("summary", ""),
+            status=item.get("status", "Planned"), importance=item.get("importance", "Standard"),
+            canon_status=item.get("canon_status", "Unconfirmed"), tags=item.get("tags", ""),
+            word_count=item.get("word_count", 0), char_count=item.get("char_count", 0),
+            pov_mode=item.get("pov_mode", "Third Person Limited"),
+            narrative_perspective=item.get("narrative_perspective", ""), tense=item.get("tense", "Past"),
+            narrator_label=item.get("narrator_label", ""), tone=item.get("tone", ""),
+            primary_character_id=char_export_map[item["primary_character_export_id"]].id if item.get("primary_character_export_id") in char_export_map else None,
+            timeline_id=tl_export_map[item["timeline_export_id"]].id if item.get("timeline_export_id") in tl_export_map else None,
+            chronology_label=item.get("chronology_label", ""), narrative_type=item.get("narrative_type", "Standard"),
+            is_nonlinear=bool(item.get("is_nonlinear", False)), version_seq=1, created_at=now, updated_at=now,
+        )
+        db.add(nch)
+        db.flush()
+        c_obj = item.get("content") or {}
+        db.add(ChapterContent(
+            chapter_id=nch.id, synopsis=c_obj.get("synopsis", ""), prose_html=c_obj.get("prose_html", ""),
+            prose_text=c_obj.get("prose_text", ""), author_notes=c_obj.get("author_notes", ""),
+            continuity_notes=c_obj.get("continuity_notes", ""), revision_notes=c_obj.get("revision_notes", ""),
+            updated_at=now,
+        ))
+        tr_obj = item.get("treatment") or {}
+        db.add(ChapterTreatment(
+            chapter_id=nch.id, template_name=tr_obj.get("template_name", "Standard Treatment"),
+            one_paragraph_outline=tr_obj.get("one_paragraph_outline", ""),
+            detailed_treatment=tr_obj.get("detailed_treatment", ""),
+            scene_by_scene_treatment=tr_obj.get("scene_by_scene_treatment", ""),
+            character_focus_treatment=tr_obj.get("character_focus_treatment", ""),
+            plot_focus_treatment=tr_obj.get("plot_focus_treatment", ""),
+            conflict_resolution=tr_obj.get("conflict_resolution", ""),
+            objectives=tr_obj.get("objectives", ""), setup_payoff=tr_obj.get("setup_payoff", ""),
+            foreshadowing=tr_obj.get("foreshadowing", ""), revelations=tr_obj.get("revelations", ""),
+            emotional_progression=tr_obj.get("emotional_progression", ""),
+            consequences=tr_obj.get("consequences", ""), updated_at=now,
+        ))
+        for s_item in item.get("scenes", []) or []:
+            if isinstance(s_item, dict) and str(s_item.get("title", "")).strip():
+                db.add(Scene(
+                    chapter_id=nch.id, scene_number=s_item.get("scene_number", 1),
+                    title=s_item["title"], summary=s_item.get("summary", ""),
+                    purpose=s_item.get("purpose", ""),
+                    location_id=loc_export_map[s_item["location_export_id"]].id if s_item.get("location_export_id") in loc_export_map else None,
+                    event_id=ev_export_map[s_item["event_export_id"]].id if s_item.get("event_export_id") in ev_export_map else None,
+                    time_system_id=ts_export_map[s_item["time_system_export_id"]].id if s_item.get("time_system_export_id") in ts_export_map else None,
+                    time_label=s_item.get("time_label", ""), chronology_type=s_item.get("chronology_type", "Standard"),
+                    pov_character_id=char_export_map[s_item["pov_character_export_id"]].id if s_item.get("pov_character_export_id") in char_export_map else None,
+                    narrative_perspective=s_item.get("narrative_perspective", ""), tense=s_item.get("tense", ""),
+                    narrator_label=s_item.get("narrator_label", ""), tone=s_item.get("tone", ""),
+                    status=s_item.get("status", "Planned"), draft_html=s_item.get("draft_html", ""),
+                    draft_text=s_item.get("draft_text", ""), word_count=s_item.get("word_count", 0),
+                    notes=s_item.get("notes", ""), version_seq=1, created_at=now, updated_at=now,
+                ))
+        for rv in item.get("revisions", []) or []:
+            if isinstance(rv, dict):
+                db.add(StoryRevision(
+                    scope_type="chapter", scope_id=nch.id,
+                    revision_number=rv.get("revision_number", 1),
+                    revision_label=rv.get("revision_label", "Revision"),
+                    is_alternate_draft=bool(rv.get("is_alternate_draft", False)),
+                    content_html=rv.get("content_html", ""), content_text=rv.get("content_text", ""),
+                    word_count=rv.get("word_count", 0), revision_notes=rv.get("revision_notes", ""),
+                    created_at=now,
+                ))
+        ch_imp += 1
+
     if request.import_theme and imported_theme:
         settings = get_or_create_settings(db)
         settings.theme = imported_theme
@@ -1727,7 +1885,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
         f"Imported {u_imp} universe(s), {s_imp} series, {p_imp} project(s), {pt_imp} part(s), "
         f"{c_imp} character(s), {locs_imp} location(s), {civs_imp} civilization(s), {sp_imp} species, "
         f"{lore_imp} lore entry(ies), {rels_imp} relationship(s), {bls_imp} bloodline(s), {traits_imp} trait(s), "
-        f"{ts_imp} time system(s), {tl_imp} timeline(s), and {ev_imp} event(s)."
+        f"{ts_imp} time system(s), {tl_imp} timeline(s), {ev_imp} event(s), and {ch_imp} chapter(s)."
     )
     return ImportSummary(
         schema_version_detected=schema_version,
@@ -1740,6 +1898,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
         lore_imported=lore_imp,
         relationships_imported=rels_imp, bloodlines_imported=bls_imp, traits_imported=traits_imp,
         time_systems_imported=ts_imp, timelines_imported=tl_imp, events_imported=ev_imp,
+        chapters_imported=ch_imp,
         warnings=warnings,
         message=message,
     )

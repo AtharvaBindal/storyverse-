@@ -12,8 +12,8 @@ import os
 from pathlib import Path
 
 APP_NAME = "Storyverse"
-APP_VERSION = "0.7.0"
-APP_EDITION = "V0.7 — Timeline & Temporal Canon"
+APP_VERSION = "0.8.0"
+APP_EDITION = "V0.8 — Story & Chapter Manager"
 
 SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
 SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
@@ -417,6 +417,57 @@ KNOWLEDGE_METHODS = (
 )
 KNOWLEDGE_ACCURACY = ("Accurate", "Partially Accurate", "Inaccurate", "Unknown")
 KNOWLEDGE_COMPLETENESS = ("Complete", "Partial", "Fragmentary", "Unknown")
+
+# V0.8 Story & Chapter Manager constants
+CHAPTER_STATUSES = (
+    "Planned",
+    "Outlined",
+    "In Progress",
+    "Draft Complete",
+    "Under Revision",
+    "Reviewed",
+    "Finalized",
+    "Published",
+    "On Hold",
+    "Abandoned",
+)
+SCENE_STATUSES = (
+    "Planned",
+    "Outlined",
+    "Drafting",
+    "Draft Complete",
+    "Under Revision",
+    "Finalized",
+    "Cut",
+)
+SCENE_PARTICIPANT_ROLES = (
+    "Main Participant",
+    "Supporting Participant",
+    "Observer",
+    "Antagonist",
+    "Narrator",
+    "Off-Screen Participant",
+    "Custom",
+)
+NARRATIVE_PERSPECTIVES = (
+    "First Person",
+    "Second Person",
+    "Third Person Limited",
+    "Third Person Omniscient",
+    "Multiple POV",
+    "Unreliable Narrator",
+    "Custom",
+)
+NARRATIVE_TENSES = ("Past", "Present", "Future", "Mixed", "Custom")
+CHRONOLOGY_MODES = (
+    "Standard",
+    "Flashback",
+    "Flash-Forward",
+    "Simultaneous",
+    "Alternate Timeline",
+    "Time Loop",
+    "Non-Linear",
+)
 
 MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_IMAGE_EXTENSIONS = {

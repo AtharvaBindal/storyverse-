@@ -735,4 +735,102 @@ export const api = {
   listTemporalWarnings() {
     return request("/api/temporal-warnings");
   },
+
+  // Stories & Chapters (V0.8)
+  getStoryMeta() {
+    return request("/api/story-meta");
+  },
+  getStructureLabels(projectId) {
+    return request(`/api/projects/${projectId}/structure-labels`);
+  },
+  saveStructureLabels(projectId, payload) {
+    return request(`/api/projects/${projectId}/structure-labels`, { method: "PUT", body: payload });
+  },
+  getStoryProgress({ projectId = "", seriesId = "" } = {}) {
+    return request(`/api/story-progress${buildQuery({ project_id: projectId, series_id: seriesId })}`);
+  },
+  listTreatmentTemplates() {
+    return request("/api/treatment-templates");
+  },
+  createTreatmentTemplate(payload) {
+    return request("/api/treatment-templates", { method: "POST", body: payload });
+  },
+  deleteTreatmentTemplate(id) {
+    return request(`/api/treatment-templates/${id}`, { method: "DELETE" });
+  },
+  listChapters({ projectId = "", partId = "", status = "", canonStatus = "", timelineId = "", search = "", sort = "number_asc", limit = 60, offset = 0 } = {}) {
+    return request(`/api/chapters${buildQuery({ project_id: projectId, part_id: partId, status, canon_status: canonStatus, timeline_id: timelineId, search, sort, limit, offset })}`);
+  },
+  getChapter(id) {
+    return request(`/api/chapters/${id}`);
+  },
+  createChapter(payload) {
+    return request("/api/chapters", { method: "POST", body: payload });
+  },
+  updateChapter(id, payload) {
+    return request(`/api/chapters/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteChapter(id) {
+    return request(`/api/chapters/${id}`, { method: "DELETE" });
+  },
+  reorderChapters(ids) {
+    return request("/api/chapters/reorder", { method: "POST", body: { ids } });
+  },
+  importChapterText(payload) {
+    return request("/api/chapters/import-text", { method: "POST", body: payload });
+  },
+  saveChapterContent(id, payload) {
+    return request(`/api/chapters/${id}/content`, { method: "PUT", body: payload });
+  },
+  saveChapterTreatment(id, payload) {
+    return request(`/api/chapters/${id}/treatment`, { method: "PUT", body: payload });
+  },
+  getChapterContinuity(id) {
+    return request(`/api/chapters/${id}/continuity`);
+  },
+  createScene(chapterId, payload) {
+    return request(`/api/chapters/${chapterId}/scenes`, { method: "POST", body: payload });
+  },
+  updateScene(sceneId, payload) {
+    return request(`/api/scenes/${sceneId}`, { method: "PATCH", body: payload });
+  },
+  deleteScene(sceneId) {
+    return request(`/api/scenes/${sceneId}`, { method: "DELETE" });
+  },
+  reorderScenes(ids) {
+    return request("/api/scenes/reorder", { method: "POST", body: { ids } });
+  },
+  duplicateScene(sceneId) {
+    return request(`/api/scenes/${sceneId}/duplicate`, { method: "POST" });
+  },
+  splitScene(sceneId, payload = {}) {
+    return request(`/api/scenes/${sceneId}/split`, { method: "POST", body: payload });
+  },
+  combineScenes(sceneId, otherSceneId) {
+    return request(`/api/scenes/${sceneId}/combine`, { method: "POST", body: { other_scene_id: otherSceneId } });
+  },
+  addSceneParticipant(sceneId, payload) {
+    return request(`/api/scenes/${sceneId}/participants`, { method: "POST", body: payload });
+  },
+  deleteSceneParticipant(partId) {
+    return request(`/api/scene-participants/${partId}`, { method: "DELETE" });
+  },
+  addStoryLink(payload) {
+    return request("/api/story-links", { method: "POST", body: payload });
+  },
+  deleteStoryLink(linkId) {
+    return request(`/api/story-links/${linkId}`, { method: "DELETE" });
+  },
+  listRevisions(scopeType, scopeId) {
+    return request(`/api/revisions${buildQuery({ scope_type: scopeType, scope_id: scopeId })}`);
+  },
+  saveRevision(payload) {
+    return request("/api/revisions", { method: "POST", body: payload });
+  },
+  compareRevisions(a, b) {
+    return request(`/api/revisions/compare${buildQuery({ a, b })}`);
+  },
+  restoreRevision(revId) {
+    return request(`/api/revisions/${revId}/restore`, { method: "POST" });
+  },
 };

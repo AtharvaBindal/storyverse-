@@ -56,6 +56,9 @@ class AppInfoResponse(BaseModel):
     event_count: int = 0
     timeline_count: int = 0
     time_system_count: int = 0
+    chapter_count: int = 0
+    scene_count: int = 0
+    total_word_count: int = 0
 
 
 class SettingsFullResponse(BaseModel):
@@ -104,7 +107,7 @@ class RestoreResponse(BaseModel):
 
 class ExportDataPayload(BaseModel):
     format: str = "storyverse-export"
-    schema_version: int = 7
+    schema_version: int = 8
     app_version: str
     exported_at: datetime
     universes: list[dict[str, Any]]
@@ -133,6 +136,8 @@ class ExportDataPayload(BaseModel):
     event_relationships: list[dict[str, Any]] = Field(default_factory=list)
     character_experienced_time: list[dict[str, Any]] = Field(default_factory=list)
     character_knowledge_records: list[dict[str, Any]] = Field(default_factory=list)
+    chapters: list[dict[str, Any]] = Field(default_factory=list)
+    treatment_templates: list[dict[str, Any]] = Field(default_factory=list)
     settings: dict[str, Any] | None = None
 
 
@@ -169,5 +174,6 @@ class ImportSummary(BaseModel):
     time_systems_imported: int = 0
     timelines_imported: int = 0
     events_imported: int = 0
+    chapters_imported: int = 0
     warnings: list[str] = Field(default_factory=list)
     message: str

@@ -117,7 +117,7 @@ export async function renderDashboardView(container) {
         <div>
           <div class="hero-card__eyebrow">
             ${icon("sparkles")}
-            <span>Storyverse &middot; V0.7 Timeline &amp; Temporal Canon</span>
+            <span>Storyverse &middot; V0.8 Story &amp; Chapter Manager</span>
           </div>
           <h2 class="hero-card__title">Architect Worlds &amp; Living Characters</h2>
           <p class="hero-card__desc">
@@ -350,6 +350,22 @@ export async function renderDashboardView(container) {
         </div>
       </section>
 
+      <!-- Stories & Chapters Snapshot -->
+      <section class="panel panel__body--padded">
+        <div class="section-bar" style="margin-bottom:14px;">
+          <div>
+            <h3 class="panel__title">Stories &amp; Chapters</h3>
+            <p class="panel__subtitle">Live manuscript metrics across all books and series</p>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm" data-nav-stories>${icon("feather")} <span>Open Writing Workspace</span></button>
+        </div>
+        <div class="metric-chips" style="gap:10px;">
+          <span class="badge badge--series">Chapters: ${stats.total_chapters ?? 0}</span>
+          <span class="badge badge--novel">Scenes: ${stats.total_scenes ?? 0}</span>
+          <span class="badge rel-status-active">Total Words: ${(stats.total_word_count ?? 0).toLocaleString()}</span>
+        </div>
+      </section>
+
       <!-- Recent Activity & Recently Accessed -->
       <section class="dashboard-grid">
         <article class="panel">
@@ -413,6 +429,9 @@ export async function renderDashboardView(container) {
   });
   container.querySelectorAll("[data-nav-tl]").forEach((b) => {
     b.addEventListener("click", () => navigate("timeline", { timelineTab: b.dataset.navTl, eventId: null }));
+  });
+  container.querySelectorAll("[data-nav-stories]").forEach((b) => {
+    b.addEventListener("click", () => navigate("stories", { chapterId: null }));
   });
   container.querySelector('[data-action="search-all"]')?.addEventListener("click", () => {
     navigate("universes", { tab: "search", resetHierarchy: true });

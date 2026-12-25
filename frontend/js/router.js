@@ -10,6 +10,7 @@ import { renderWorldsView } from "./views/worlds.js";
 import { renderLoreView } from "./views/lore.js";
 import { renderRelationshipsView } from "./views/relationships.js";
 import { renderTimelineView } from "./views/timeline.js";
+import { renderStoriesView } from "./views/stories.js";
 import { renderSettingsView } from "./views/settings.js";
 import { FUTURE_MODULES, renderPlaceholderView } from "./views/placeholder.js";
 
@@ -44,7 +45,7 @@ const ROUTE_META = {
   },
   stories: {
     title: "Stories & Chapters",
-    subtitle: "Planned for an upcoming Storyverse release",
+    subtitle: "Write chapters, scenes, treatments, revisions, and track book progress",
   },
   continuity: {
     title: "Continuity",
@@ -84,6 +85,8 @@ export function navigate(route, options = {}) {
   if (options.timelineTab) state.timelineView.tab = options.timelineTab;
   if (options.eventId !== undefined) state.timelineView.selectedEventId = options.eventId;
   if (options.timelineCharId !== undefined) state.timelineView.characterId = options.timelineCharId;
+  if (options.storyProjectId !== undefined) state.storiesView.selectedProjectId = options.storyProjectId;
+  if (options.chapterId !== undefined) state.storiesView.selectedChapterId = options.chapterId;
 
   if (window.location.hash !== `#${cleanRoute}`) {
     window.location.hash = `#${cleanRoute}`;
@@ -125,6 +128,8 @@ export async function renderCurrentRoute() {
     await renderRelationshipsView(container);
   } else if (route === "timeline") {
     await renderTimelineView(container);
+  } else if (route === "stories") {
+    await renderStoriesView(container);
   } else if (route === "settings") {
     await renderSettingsView(container);
   } else if (FUTURE_MODULES[route]) {

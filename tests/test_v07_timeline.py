@@ -136,7 +136,7 @@ def test_v07_timeline_temporal_canon_full_workflow(client):
     assert dash["temporal_warnings_count"] >= 5
 
     exported = client.get("/api/data/export").json()
-    assert exported["schema_version"] == 7
+    assert exported["schema_version"] >= 7
     assert len(exported["time_systems"]) == 2
     assert len(exported["events"]) == 2
     assert len(exported["character_knowledge_records"]) == 1

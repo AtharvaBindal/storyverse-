@@ -13,6 +13,7 @@ from app.models.part import Part
 from app.models.project import Project
 from app.models.relationship import Bloodline, BloodlineBranch, BloodlineMembership, CharacterRelationship
 from app.models.series import Series
+from app.models.story import Chapter, Scene
 from app.models.timeline import CharacterKnowledgeRecord, Event, Timeline, TimeSystem
 from app.models.universe import Universe
 from app.models.world import Civilization, Location, Species
@@ -250,6 +251,9 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
     total_knowledge_records = int(db.scalar(select(func.count(CharacterKnowledgeRecord.id))) or 0)
     from app.services.timeline_service import get_temporal_warnings
     temporal_warnings_count = len(get_temporal_warnings(db))
+    total_chapters = int(db.scalar(select(func.count(Chapter.id))) or 0)
+    total_scenes = int(db.scalar(select(func.count(Scene.id))) or 0)
+    total_word_count = int(db.scalar(select(func.coalesce(func.sum(Chapter.word_count), 0))) or 0)
     recent_lineages = []
     for bl in db.scalars(select(Bloodline).order_by(Bloodline.updated_at.desc(), Bloodline.id.desc()).limit(6)).all():
         uni = db.get(Universe, bl.universe_id) if bl.universe_id else None
@@ -383,6 +387,9 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         disputed_events=disputed_events,
         total_knowledge_records=total_knowledge_records,
         temporal_warnings_count=temporal_warnings_count,
+        total_chapters=total_chapters,
+        total_scenes=total_scenes,
+        total_word_count=total_word_count,
         characters_by_category=chars_by_category,
         characters_by_status=chars_by_status,
         unassigned_projects=unassigned_projects,
