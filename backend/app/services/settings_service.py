@@ -12,6 +12,7 @@ from app.models.character import Character
 from app.models.lore import LoreEntry
 from app.models.part import Part
 from app.models.project import Project
+from app.models.relationship import Bloodline, CharacterRelationship
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
 from app.models.universe import Universe
@@ -74,6 +75,8 @@ def get_app_info(db: Session) -> AppInfoResponse:
     civilization_count = int(db.scalar(select(func.count(Civilization.id))) or 0)
     species_count = int(db.scalar(select(func.count(Species.id))) or 0)
     lore_count = int(db.scalar(select(func.count(LoreEntry.id))) or 0)
+    relationship_count = int(db.scalar(select(func.count(CharacterRelationship.id))) or 0)
+    bloodline_count = int(db.scalar(select(func.count(Bloodline.id))) or 0)
     return AppInfoResponse(
         app_name=config.APP_NAME,
         version=config.APP_VERSION,
@@ -102,6 +105,8 @@ def get_app_info(db: Session) -> AppInfoResponse:
         civilization_count=civilization_count,
         species_count=species_count,
         lore_count=lore_count,
+        relationship_count=relationship_count,
+        bloodline_count=bloodline_count,
     )
 
 

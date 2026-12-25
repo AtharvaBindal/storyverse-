@@ -63,6 +63,15 @@ This document records the core technical decisions made for Storyverse V0.1 so f
 - Universal Laws track explicit `rule_scope`, `rule_exceptions`, and `rule_conflicts_note` without attempting to guess or auto-resolve contradictions.
 - Export upgraded to `schema_version: 5` while maintaining import compatibility for V0.1–V0.4 JSON exports.
 
+## 11. V0.6 Relationships & Bloodlines (`0006_v06_relationships_bloodlines`)
+- Added 10 normalized tables (`relationship_types`, `character_relationships`, `relationship_history`, `bloodlines`, `bloodline_branches`, `bloodline_memberships`, `inherited_traits`, `bloodline_traits`, `character_trait_expressions`, `bloodline_historical_events`).
+- Directed and mutual relationships are stored **once** with `reverse_label` computed dynamically from the target character's view; exact and reciprocal duplicates are rejected.
+- Biological/ancestry `Parent`↔`Child` and `Grandparent`↔`Grandchild` links run graph reachability cycle checks (`_would_create_ancestry_cycle`) while allowing adoptive/step/guardian figures and multiple parents.
+- Circular bloodline branch nesting is rejected (`_branch_creates_cycle`).
+- Extinct, resurrected, and transcended bloodlines persist permanently with full event history.
+- Inherited traits are **never auto-assigned** to descendants; `character_trait_expressions` records explicit per-character states (*Expressed/Dormant/Suppressed/Altered/Awakened/Absent/Unknown*).
+- Export upgraded to `schema_version: 6` while maintaining full import compatibility for V0.1–V0.5 JSON exports.
+
 
 
 

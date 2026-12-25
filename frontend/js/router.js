@@ -8,6 +8,7 @@ import { renderUniversesView } from "./views/universes.js";
 import { renderCharactersView } from "./views/characters.js";
 import { renderWorldsView } from "./views/worlds.js";
 import { renderLoreView } from "./views/lore.js";
+import { renderRelationshipsView } from "./views/relationships.js";
 import { renderSettingsView } from "./views/settings.js";
 import { FUTURE_MODULES, renderPlaceholderView } from "./views/placeholder.js";
 
@@ -33,8 +34,8 @@ const ROUTE_META = {
     subtitle: "Structured world rules, powers, technologies, artifacts, factions, and canon control",
   },
   relationships: {
-    title: "Relationships",
-    subtitle: "Planned for an upcoming Storyverse release",
+    title: "Relationships & Bloodlines",
+    subtitle: "Character connections, family trees, bloodlines, branches, and inherited traits",
   },
   timeline: {
     title: "Timeline",
@@ -75,6 +76,10 @@ export function navigate(route, options = {}) {
   if (options.civId !== undefined) state.worldsView.selectedCivId = options.civId;
   if (options.speciesId !== undefined) state.worldsView.selectedSpeciesId = options.speciesId;
   if (options.loreId !== undefined) state.loreView.selectedLoreId = options.loreId;
+  if (options.relTab) state.relationshipsView.tab = options.relTab;
+  if (options.relId !== undefined) state.relationshipsView.selectedRelId = options.relId;
+  if (options.bloodlineId !== undefined) state.relationshipsView.selectedBloodlineId = options.bloodlineId;
+  if (options.familyCharId !== undefined) state.relationshipsView.selectedCharId = options.familyCharId;
 
   if (window.location.hash !== `#${cleanRoute}`) {
     window.location.hash = `#${cleanRoute}`;
@@ -112,6 +117,8 @@ export async function renderCurrentRoute() {
     await renderWorldsView(container);
   } else if (route === "lore") {
     await renderLoreView(container);
+  } else if (route === "relationships") {
+    await renderRelationshipsView(container);
   } else if (route === "settings") {
     await renderSettingsView(container);
   } else if (FUTURE_MODULES[route]) {

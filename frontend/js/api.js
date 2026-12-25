@@ -515,4 +515,108 @@ export const api = {
   deleteArtifactHistory(eventId) {
     return request(`/api/artifact-history/${eventId}`, { method: "DELETE" });
   },
+
+  // Relationships & Bloodlines (V0.6)
+  getRelationshipMeta() {
+    return request("/api/relationship-meta");
+  },
+  listRelationshipTypes() {
+    return request("/api/relationship-types");
+  },
+  createRelationshipType(payload) {
+    return request("/api/relationship-types", { method: "POST", body: payload });
+  },
+  searchRelationships({ q = "", universeId = "", status = "" } = {}) {
+    return request(`/api/relationships/search${buildQuery({ q, universe_id: universeId, status })}`);
+  },
+  listRelationships({ search = "", universeId = "", characterId = "", category = "", relationshipType = "", status = "", sort = "updated_desc", limit = 120, offset = 0 } = {}) {
+    return request(`/api/relationships${buildQuery({ search, universe_id: universeId, character_id: characterId, category, relationship_type: relationshipType, status, sort, limit, offset })}`);
+  },
+  getRelationship(id) {
+    return request(`/api/relationships/${id}`);
+  },
+  createRelationship(payload) {
+    return request("/api/relationships", { method: "POST", body: payload });
+  },
+  updateRelationship(id, payload) {
+    return request(`/api/relationships/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteRelationship(id) {
+    return request(`/api/relationships/${id}`, { method: "DELETE" });
+  },
+  addRelationshipHistory(relId, payload) {
+    return request(`/api/relationships/${relId}/history`, { method: "POST", body: payload });
+  },
+  deleteRelationshipHistory(historyId) {
+    return request(`/api/relationship-history/${historyId}`, { method: "DELETE" });
+  },
+  getCharacterConnections(charId) {
+    return request(`/api/characters/${charId}/connections`);
+  },
+  getFamilyTree(charId, maxGenerations = 3) {
+    return request(`/api/characters/${charId}/family-tree${buildQuery({ max_generations: maxGenerations })}`);
+  },
+  upsertTraitExpression(charId, payload) {
+    return request(`/api/characters/${charId}/trait-expressions`, { method: "POST", body: payload });
+  },
+  deleteTraitExpression(exprId) {
+    return request(`/api/trait-expressions/${exprId}`, { method: "DELETE" });
+  },
+  listBloodlines({ search = "", universeId = "", status = "", sort = "updated_desc" } = {}) {
+    return request(`/api/bloodlines${buildQuery({ search, universe_id: universeId, status, sort })}`);
+  },
+  getBloodline(id) {
+    return request(`/api/bloodlines/${id}`);
+  },
+  getBloodlineLineage(id) {
+    return request(`/api/bloodlines/${id}/lineage`);
+  },
+  createBloodline(payload) {
+    return request("/api/bloodlines", { method: "POST", body: payload });
+  },
+  updateBloodline(id, payload) {
+    return request(`/api/bloodlines/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteBloodline(id) {
+    return request(`/api/bloodlines/${id}`, { method: "DELETE" });
+  },
+  createBloodlineBranch(bloodlineId, payload) {
+    return request(`/api/bloodlines/${bloodlineId}/branches`, { method: "POST", body: payload });
+  },
+  updateBloodlineBranch(branchId, payload) {
+    return request(`/api/bloodline-branches/${branchId}`, { method: "PATCH", body: payload });
+  },
+  deleteBloodlineBranch(branchId) {
+    return request(`/api/bloodline-branches/${branchId}`, { method: "DELETE" });
+  },
+  addBloodlineMember(bloodlineId, payload) {
+    return request(`/api/bloodlines/${bloodlineId}/members`, { method: "POST", body: payload });
+  },
+  deleteBloodlineMember(membershipId) {
+    return request(`/api/bloodline-members/${membershipId}`, { method: "DELETE" });
+  },
+  addBloodlineEvent(bloodlineId, payload) {
+    return request(`/api/bloodlines/${bloodlineId}/events`, { method: "POST", body: payload });
+  },
+  deleteBloodlineEvent(eventId) {
+    return request(`/api/bloodline-events/${eventId}`, { method: "DELETE" });
+  },
+  linkBloodlineTrait(bloodlineId, payload) {
+    return request(`/api/bloodlines/${bloodlineId}/traits`, { method: "POST", body: payload });
+  },
+  unlinkBloodlineTrait(linkId) {
+    return request(`/api/bloodline-traits/${linkId}`, { method: "DELETE" });
+  },
+  listInheritedTraits({ search = "", universeId = "", category = "" } = {}) {
+    return request(`/api/inherited-traits${buildQuery({ search, universe_id: universeId, category })}`);
+  },
+  createInheritedTrait(payload) {
+    return request("/api/inherited-traits", { method: "POST", body: payload });
+  },
+  updateInheritedTrait(id, payload) {
+    return request(`/api/inherited-traits/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteInheritedTrait(id) {
+    return request(`/api/inherited-traits/${id}`, { method: "DELETE" });
+  },
 };

@@ -143,7 +143,7 @@ def test_lore_database_full_lifecycle(client):
 
     # 20-21. Export V0.5 JSON & import cleanly with rename
     exported = client.get("/api/data/export").json()
-    assert exported["schema_version"] == 5
+    assert exported["schema_version"] >= 5
     assert len(exported["lore_entries"]) == 8
     assert len(exported["lore_categories"]) == 1
     assert len(exported["lore_relationships"]) >= 2

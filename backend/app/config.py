@@ -12,8 +12,8 @@ import os
 from pathlib import Path
 
 APP_NAME = "Storyverse"
-APP_VERSION = "0.5.0"
-APP_EDITION = "V0.5 — Lore Database & Canon Management"
+APP_VERSION = "0.6.0"
+APP_EDITION = "V0.6 — Relationships & Bloodlines"
 
 SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
 SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
@@ -215,6 +215,80 @@ PRESET_LORE_CATEGORIES: list[tuple[str, str]] = [
     ("Universal Law", "Scoped physical, dimensional, temporal, magical, or causality rules."),
     ("Energy & Resource", "Fictional energy types, storage, conversion, and compatibility."),
 ]
+
+# V0.6 Relationships & Bloodlines presets
+# Tuple: (name, reverse_name, category, is_bidirectional_default, is_ancestry)
+PRESET_RELATIONSHIP_TYPES: list[tuple[str, str, str, bool, bool]] = [
+    # Family
+    ("Parent", "Child", "Family", False, True),
+    ("Child", "Parent", "Family", False, False),
+    ("Sibling", "Sibling", "Family", True, False),
+    ("Half-Sibling", "Half-Sibling", "Family", True, False),
+    ("Step-Sibling", "Step-Sibling", "Family", True, False),
+    ("Grandparent", "Grandchild", "Family", False, True),
+    ("Grandchild", "Grandparent", "Family", False, False),
+    ("Aunt/Uncle", "Niece/Nephew", "Family", False, False),
+    ("Niece/Nephew", "Aunt/Uncle", "Family", False, False),
+    ("Cousin", "Cousin", "Family", True, False),
+    ("Spouse", "Spouse", "Family", True, False),
+    ("Former Spouse", "Former Spouse", "Family", True, False),
+    ("Adoptive Parent", "Adopted Child", "Family", False, False),
+    ("Adopted Child", "Adoptive Parent", "Family", False, False),
+    ("Guardian", "Ward", "Family", False, False),
+    ("Ward", "Guardian", "Family", False, False),
+    # Social
+    ("Friend", "Friend", "Social", True, False),
+    ("Best Friend", "Best Friend", "Social", True, False),
+    ("Rival", "Rival", "Social", True, False),
+    ("Enemy", "Enemy", "Social", True, False),
+    ("Mentor", "Student", "Social", False, False),
+    ("Student", "Mentor", "Social", False, False),
+    ("Ally", "Ally", "Social", True, False),
+    ("Acquaintance", "Acquaintance", "Social", True, False),
+    # Romantic
+    ("Romantic Partner", "Romantic Partner", "Romantic", True, False),
+    ("Former Partner", "Former Partner", "Romantic", True, False),
+    ("Fiancé", "Fiancé", "Romantic", True, False),
+    ("Unrequited Love", "Admired By", "Romantic", False, False),
+    # Political
+    ("Leader", "Subordinate", "Political", False, False),
+    ("Subordinate", "Leader", "Political", False, False),
+    ("Political Ally", "Political Ally", "Political", True, False),
+    ("Political Rival", "Political Rival", "Political", True, False),
+    ("Commander", "Subordinate", "Political", False, False),
+    ("Servant", "Master/Employer", "Political", False, False),
+    ("Protector", "Protected", "Political", False, False),
+]
+
+RELATIONSHIP_CATEGORIES = ("Family", "Social", "Romantic", "Political", "Custom")
+RELATIONSHIP_STATUSES = ("Active", "Former", "Broken", "Complicated", "Unknown", "Secret", "Other")
+LINEAGE_KINDS = ("", "Biological", "Adoptive", "Step", "Guardian", "Disputed", "Unknown")
+BLOODLINE_STATUSES = ("Active", "Declining", "Extinct", "Dormant", "Resurrected", "Transcended", "Unknown", "Other")
+BLOODLINE_MEMBERSHIP_TYPES = ("Biological", "Adoptive", "Disputed", "Unknown", "Married-In", "Ritual/Bound")
+BLOODLINE_EVENT_TYPES = (
+    "Extinction",
+    "Resurrection",
+    "Merging",
+    "Splitting",
+    "Transformation",
+    "Transcendence",
+    "Restoration",
+    "Rediscovery",
+    "Other",
+)
+TRAIT_CATEGORIES = (
+    "Physical",
+    "Biological",
+    "Ability",
+    "Energy Compatibility",
+    "Resistance",
+    "Genetic Modification",
+    "Ancestral Property",
+    "Weakness",
+    "Hereditary Condition",
+    "Custom",
+)
+TRAIT_EXPRESSION_STATES = ("Expressed", "Dormant", "Suppressed", "Altered", "Awakened", "Absent", "Unknown")
 
 MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_IMAGE_EXTENSIONS = {

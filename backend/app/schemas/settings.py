@@ -51,6 +51,8 @@ class AppInfoResponse(BaseModel):
     civilization_count: int = 0
     species_count: int = 0
     lore_count: int = 0
+    relationship_count: int = 0
+    bloodline_count: int = 0
 
 
 class SettingsFullResponse(BaseModel):
@@ -92,12 +94,14 @@ class RestoreResponse(BaseModel):
     civilization_count: int = 0
     species_count: int = 0
     lore_count: int = 0
+    relationship_count: int = 0
+    bloodline_count: int = 0
     message: str
 
 
 class ExportDataPayload(BaseModel):
     format: str = "storyverse-export"
-    schema_version: int = 5
+    schema_version: int = 6
     app_version: str
     exported_at: datetime
     universes: list[dict[str, Any]]
@@ -114,6 +118,11 @@ class ExportDataPayload(BaseModel):
     lore_categories: list[dict[str, Any]] = Field(default_factory=list)
     lore_entries: list[dict[str, Any]] = Field(default_factory=list)
     lore_relationships: list[dict[str, Any]] = Field(default_factory=list)
+    relationship_types: list[dict[str, Any]] = Field(default_factory=list)
+    character_relationships: list[dict[str, Any]] = Field(default_factory=list)
+    bloodlines: list[dict[str, Any]] = Field(default_factory=list)
+    inherited_traits: list[dict[str, Any]] = Field(default_factory=list)
+    character_trait_expressions: list[dict[str, Any]] = Field(default_factory=list)
     settings: dict[str, Any] | None = None
 
 
@@ -124,7 +133,7 @@ class ImportRequest(BaseModel):
 
 
 class ImportSummary(BaseModel):
-    schema_version_detected: int = 5
+    schema_version_detected: int = 6
     universes_imported: int
     universes_skipped: int
     universes_renamed: int
@@ -144,5 +153,8 @@ class ImportSummary(BaseModel):
     civilizations_imported: int = 0
     species_imported: int = 0
     lore_imported: int = 0
+    relationships_imported: int = 0
+    bloodlines_imported: int = 0
+    traits_imported: int = 0
     warnings: list[str] = Field(default_factory=list)
     message: str

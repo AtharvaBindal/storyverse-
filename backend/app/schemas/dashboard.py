@@ -63,6 +63,16 @@ class LoreSummaryMini(BaseModel):
     updated_at: datetime
 
 
+class BloodlineSummaryMini(BaseModel):
+    id: int
+    name: str
+    status: str
+    universe_name: str | None = None
+    branch_count: int = 0
+    member_count: int = 0
+    updated_at: datetime
+
+
 class DashboardStats(BaseModel):
     total_universes: int
     total_series: int = 0
@@ -84,6 +94,13 @@ class DashboardStats(BaseModel):
     universal_laws: int = 0
     confirmed_canon: int = 0
     provisional_canon: int = 0
+    total_relationships: int = 0
+    total_family_connections: int = 0
+    total_bloodlines: int = 0
+    total_bloodline_branches: int = 0
+    active_bloodlines: int = 0
+    extinct_bloodlines: int = 0
+    resurrected_bloodlines: int = 0
     characters_by_category: dict[str, int] = Field(default_factory=dict)
     characters_by_status: dict[str, int] = Field(default_factory=dict)
     unassigned_projects: int
@@ -102,3 +119,4 @@ class DashboardResponse(BaseModel):
     recent_characters_updated: list[CharacterSummaryMini] = Field(default_factory=list)
     recent_locations: list[LocationSummaryMini] = Field(default_factory=list)
     recent_lore: list[LoreSummaryMini] = Field(default_factory=list)
+    recent_lineages: list[BloodlineSummaryMini] = Field(default_factory=list)

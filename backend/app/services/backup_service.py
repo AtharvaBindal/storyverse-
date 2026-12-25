@@ -46,10 +46,11 @@ def _sqlite_online_backup(source_db: Path, destination_db: Path) -> None:
         src.close()
 
 
-def validate_sqlite_backup(candidate_path: Path) -> tuple[int, int, int, int, int]:
+def validate_sqlite_backup(candidate_path: Path) -> tuple[int, int, int, int, int, int, int, int, int, int]:
     """Validate a Storyverse SQLite backup.
 
-    Returns (universe_count, series_count, project_count, part_count, character_count).
+    Returns counts for (universes, series, projects, parts, characters,
+    locations, civilizations, species, lore_entries, relationships).
     """
     if not candidate_path.is_file():
         raise ValueError("Backup file does not exist.")
@@ -84,6 +85,11 @@ def validate_sqlite_backup(candidate_path: Path) -> tuple[int, int, int, int, in
             count_if("projects"),
             count_if("parts"),
             count_if("characters"),
+            count_if("locations"),
+            count_if("civilizations"),
+            count_if("species"),
+            count_if("lore_entries"),
+            count_if("character_relationships"),
         )
     except sqlite3.Error as exc:
         raise ValueError(f"Backup validation failed: {exc}") from exc
@@ -133,7 +139,7 @@ def resolve_backup_path(filename: str) -> Path:
 
 
 def _replace_active_database(validated_source: Path, source_label: str) -> RestoreResponse:
-    uni_cnt, ser_cnt, proj_cnt, part_cnt, char_cnt = validate_sqlite_backup(validated_source)
+    uni_cnt, ser_cnt, proj_cnt, part_cnt, char_cnt, loc_cnt, civ_cnt, sp_cnt, lore_cnt, rel_cnt = validate_sqlite_backup(validated_source)
     safety_backup = create_backup(prefix="pre_restore_safety")
     dispose_engine()
 
@@ -167,6 +173,11 @@ def _replace_active_database(validated_source: Path, source_label: str) -> Resto
         project_count=proj_cnt,
         part_count=part_cnt,
         character_count=char_cnt,
+        location_count=loc_cnt,
+        civilization_count=civ_cnt,
+        species_count=sp_cnt,
+        lore_count=lore_cnt,
+        relationship_count=rel_cnt,
         message=(
             f"Database restored from '{source_label}'. "
             f"A safety backup of your previous database was saved as '{safety_backup.filename}'."

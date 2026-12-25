@@ -328,6 +328,8 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
   let seriesList = [];
   let projects = [];
   let partsList = [];
+  let connections = null;
+  let allTraits = [];
   try {
     [ch, universes, seriesList, projects] = await Promise.all([
       api.getCharacter(characterId, { touch: true }),
@@ -335,6 +337,12 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
       api.listSeries({ sort: "name_asc" }),
       api.listProjects({ sort: "title_asc" }),
     ]);
+    if (tab === "overview") {
+      [connections, allTraits] = await Promise.all([
+        api.getCharacterConnections(characterId),
+        api.listInheritedTraits({}),
+      ]);
+    }
     if (tab === "development") {
       partsList = await api.listParts({ limit: 300 });
     }
@@ -474,13 +482,82 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
           </form>
         </section>
 
-        <!-- Preparation for V0.6 Relationships -->
+        <!-- Integrated V0.6 Relationships, Bloodlines & Trait Expressions -->
         <section class="panel panel__body--padded">
-          <div class="callout callout--info">
-            ${icon("network")}
+          <div class="section-bar" style="margin-bottom:12px;">
             <div>
-              <strong>Character Connections (Coming in V0.6 Relationships):</strong> Family trees, bloodlines, rivalries, alliances, mentorships, and romantic arcs will attach directly to this character's canonical ID (#${ch.id}). No fake relationships are shown.
+              <h3 class="panel__title">Relationships, Family &amp; Bloodlines</h3>
+              <p class="panel__subtitle">${connections?.total_relationships ?? 0} connection(s) · ${(connections?.bloodlines || []).length} bloodline(s) · ${(connections?.trait_expressions || []).length} recorded trait expression(s)</p>
             </div>
+            <div class="action-row">
+              <button type="button" class="btn btn--secondary btn--sm" data-open-family-tree="${ch.id}">${icon("tree")} <span>Family Tree</span></button>
+              <button type="button" class="btn btn--ghost btn--sm" data-open-rel-hub="${ch.id}">${icon("network")} <span>Relationship Explorer</span></button>
+            </div>
+          </div>
+          ${
+            connections && (connections.total_relationships || connections.bloodlines.length)
+              ? `<div class="stack" style="gap:10px;margin-bottom:14px;">
+                  ${["family", "social", "romantic", "political", "custom"]
+                    .filter((k) => (connections[k] || []).length)
+                    .map(
+                      (k) => `
+                        <div>
+                          <div class="field__label" style="margin-bottom:5px;text-transform:capitalize;">${k}</div>
+                          <div class="metric-chips">
+                            ${connections[k]
+                              .map(
+                                (item) => `<button type="button" class="badge badge--novel" style="cursor:pointer;" data-open-rel-detail="${item.relationship_id}">${escapeHtml(item.display_label)}: ${escapeHtml(item.other_character.full_name)} (${escapeHtml(item.status)})</button>`
+                              )
+                              .join("")}
+                          </div>
+                        </div>
+                      `
+                    )
+                    .join("")}
+                  ${
+                    connections.bloodlines.length
+                      ? `<div>
+                          <div class="field__label" style="margin-bottom:5px;">Bloodlines</div>
+                          <div class="metric-chips">
+                            ${connections.bloodlines
+                              .map(
+                                (b) => `<button type="button" class="badge badge--series" style="cursor:pointer;" data-open-bloodline-ref="${b.bloodline_id}">${escapeHtml(b.bloodline_name)}${b.branch_name ? ` · ${escapeHtml(b.branch_name)}` : ""} (${escapeHtml(b.lineage_type)}${b.is_confirmed ? "" : " · Disputed"})</button>`
+                              )
+                              .join("")}
+                          </div>
+                        </div>`
+                      : ""
+                  }
+                </div>`
+              : `<p class="field__hint" style="margin-bottom:12px;">No relationships or bloodlines recorded for this character yet.</p>`
+          }
+          <div style="border-top:1px solid var(--border-subtle);padding-top:12px;">
+            <div class="field__label" style="margin-bottom:6px;">Explicit Inherited Trait Expressions</div>
+            <div class="metric-chips" style="margin-bottom:10px;">
+              ${
+                (connections?.trait_expressions || []).length
+                  ? connections.trait_expressions
+                      .map(
+                        (ex) => `<span class="trait-expr-chip">${escapeHtml(ex.trait_name)}: ${escapeHtml(ex.expression_status)} <button type="button" style="border:none;background:transparent;color:inherit;cursor:pointer;padding:0;" data-del-expr="${ex.id}">×</button></span>`
+                      )
+                      .join("")
+                  : `<span class="field__hint">None explicitly recorded (bloodline traits are never auto-assigned).</span>`
+              }
+            </div>
+            ${
+              allTraits.length
+                ? `<form id="char-trait-expr-form" class="action-row" style="flex-wrap:wrap;gap:8px;">
+                    <select name="trait_id" class="select" required>
+                      <option value="">Select inherited trait...</option>
+                      ${allTraits.map((t) => `<option value="${t.id}">${escapeHtml(t.name)} (${escapeHtml(t.category)})</option>`).join("")}
+                    </select>
+                    <select name="expression_status" class="select">
+                      ${["Expressed", "Dormant", "Suppressed", "Altered", "Awakened", "Absent", "Unknown"].map((s) => `<option value="${s}">${s}</option>`).join("")}
+                    </select>
+                    <button type="submit" class="btn btn--secondary btn--sm">Record Expression</button>
+                  </form>`
+                : ""
+            }
           </div>
         </section>
       </div>
@@ -1008,6 +1085,40 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
       await api.deleteCharacterAssociation(ch.id, Number(btn.dataset.delAssoc));
       refresh();
     });
+  });
+
+  container.querySelectorAll("[data-open-family-tree]").forEach((b) => {
+    b.addEventListener("click", () => navigate("relationships", { relTab: "family-tree", familyCharId: Number(b.dataset.openFamilyTree), relId: null, bloodlineId: null }));
+  });
+  container.querySelectorAll("[data-open-rel-hub]").forEach((b) => {
+    b.addEventListener("click", () => navigate("relationships", { relTab: "directory", relId: null, bloodlineId: null }));
+  });
+  container.querySelectorAll("[data-open-rel-detail]").forEach((b) => {
+    b.addEventListener("click", () => navigate("relationships", { relId: Number(b.dataset.openRelDetail), bloodlineId: null }));
+  });
+  container.querySelectorAll("[data-open-bloodline-ref]").forEach((b) => {
+    b.addEventListener("click", () => navigate("relationships", { bloodlineId: Number(b.dataset.openBloodlineRef), relId: null }));
+  });
+  container.querySelectorAll("[data-del-expr]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      await api.deleteTraitExpression(Number(b.dataset.delExpr));
+      showToast("Trait expression removed.", "success");
+      refresh();
+    });
+  });
+  container.querySelector("#char-trait-expr-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await api.upsertTraitExpression(ch.id, {
+        trait_id: Number(fd.get("trait_id")),
+        expression_status: String(fd.get("expression_status") || "Expressed"),
+      });
+      showToast("Trait expression saved.", "success");
+      refresh();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
   });
 
   container.querySelector("#char-appearance-form")?.addEventListener("submit", async (e) => {

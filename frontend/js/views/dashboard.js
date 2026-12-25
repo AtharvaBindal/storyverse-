@@ -117,7 +117,7 @@ export async function renderDashboardView(container) {
         <div>
           <div class="hero-card__eyebrow">
             ${icon("sparkles")}
-            <span>Storyverse &middot; V0.3 Character Studio</span>
+            <span>Storyverse &middot; V0.6 Relationships &amp; Bloodlines</span>
           </div>
           <h2 class="hero-card__title">Architect Worlds &amp; Living Characters</h2>
           <p class="hero-card__desc">
@@ -285,6 +285,49 @@ export async function renderDashboardView(container) {
         }
       </section>
 
+      <!-- Relationships & Bloodlines Snapshot -->
+      <section class="panel panel__body--padded">
+        <div class="section-bar" style="margin-bottom:14px;">
+          <div>
+            <h3 class="panel__title">Relationships &amp; Bloodlines</h3>
+            <p class="panel__subtitle">Real counts for connections, family trees, bloodlines, and lineage statuses</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn--secondary btn--sm" data-nav-rel="family-tree">${icon("tree")} <span>Family Tree Builder</span></button>
+            <button type="button" class="btn btn--ghost btn--sm" data-nav-rel="bloodlines">${icon("network")} <span>Bloodline Explorer</span></button>
+          </div>
+        </div>
+        <div class="metric-chips" style="gap:10px;margin-bottom:14px;">
+          <span class="badge badge--series">Relationships: ${stats.total_relationships ?? 0}</span>
+          <span class="badge badge--novel">Family Links: ${stats.total_family_connections ?? 0}</span>
+          <span class="badge badge--novel">Bloodlines: ${stats.total_bloodlines ?? 0}</span>
+          <span class="badge badge--novel">Branches: ${stats.total_bloodline_branches ?? 0}</span>
+          <span class="badge bl-status-active">Active: ${stats.active_bloodlines ?? 0}</span>
+          <span class="badge bl-status-extinct">Extinct: ${stats.extinct_bloodlines ?? 0}</span>
+          <span class="badge bl-status-resurrected">Resurrected: ${stats.resurrected_bloodlines ?? 0}</span>
+        </div>
+        ${
+          (data.recent_lineages || []).length
+            ? `<div class="activity-list">${data.recent_lineages
+                .map(
+                  (bl) => `
+                <div class="activity-row" data-open-bl="${bl.id}">
+                  <div class="activity-row__main">
+                    <div class="activity-row__title">${escapeHtml(bl.name)}</div>
+                    <div class="activity-row__meta">${escapeHtml(bl.universe_name || "Unassigned")} · ${bl.branch_count} branch(es) · ${bl.member_count} member(s)</div>
+                  </div>
+                  <div class="activity-row__side">
+                    <span class="badge bl-status-${String(bl.status || "active").toLowerCase()}">${escapeHtml(bl.status)}</span>
+                    <span class="activity-row__meta">${formatRelativeTime(bl.updated_at)}</span>
+                  </div>
+                </div>
+              `
+                )
+                .join("")}</div>`
+            : `<p class="field__hint">No bloodlines recorded yet.</p>`
+        }
+      </section>
+
       <!-- Recent Activity & Recently Accessed -->
       <section class="dashboard-grid">
         <article class="panel">
@@ -339,6 +382,12 @@ export async function renderDashboardView(container) {
   });
   container.querySelectorAll("[data-open-lore]").forEach((row) => {
     row.addEventListener("click", () => navigate("lore", { loreId: Number(row.dataset.openLore) }));
+  });
+  container.querySelectorAll("[data-nav-rel]").forEach((b) => {
+    b.addEventListener("click", () => navigate("relationships", { relTab: b.dataset.navRel, relId: null, bloodlineId: null }));
+  });
+  container.querySelectorAll("[data-open-bl]").forEach((row) => {
+    row.addEventListener("click", () => navigate("relationships", { bloodlineId: Number(row.dataset.openBl), relId: null }));
   });
   container.querySelector('[data-action="search-all"]')?.addEventListener("click", () => {
     navigate("universes", { tab: "search", resetHierarchy: true });

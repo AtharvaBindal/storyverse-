@@ -67,6 +67,25 @@ export const state = {
     canonStatus: "",
     sort: "updated_desc",
   },
+  relationshipsView: {
+    tab: "directory", // "directory" | "family-tree" | "bloodlines" | "traits" | "ancestry" | "search"
+    layout: "list", // "list" | "graph"
+    selectedRelId: null,
+    selectedBloodlineId: null,
+    selectedCharId: null,
+    familyMaxGen: 3,
+    search: "",
+    universeId: "",
+    category: "",
+    status: "",
+    sort: "updated_desc",
+    blSearch: "",
+    blStatus: "",
+    blSort: "updated_desc",
+    traitSearch: "",
+    traitCategory: "",
+    globalQuery: "",
+  },
 };
 
 export function applyTheme(themeName) {

@@ -1,13 +1,15 @@
-"""Validated JSON export and duplicate-safe import service (V0.3).
+"""Validated JSON export and duplicate-safe import service (V0.6).
 
-Exports schema_version 3 preserving:
-  Universes -> Series -> Books/Projects -> Parts -> Full Character Studio records.
+Exports schema_version 6 preserving:
+  Universes -> Series -> Books/Projects -> Parts -> Characters -> World Builder
+  -> Lore Database -> Relationships, Family Trees, Bloodlines & Inherited Traits.
 
-Backward compatible with V0.1 (schema_version 1) and V0.2 (schema_version 2) JSON exports.
+Backward compatible with V0.1–V0.5 JSON exports.
 """
 
 from __future__ import annotations
 
+import json
 from datetime import date
 from typing import Any
 
@@ -41,6 +43,18 @@ from app.models.lore import (
 )
 from app.models.part import Part
 from app.models.project import Project
+from app.models.relationship import (
+    Bloodline,
+    BloodlineBranch,
+    BloodlineHistoricalEvent,
+    BloodlineMembership,
+    BloodlineTrait,
+    CharacterRelationship,
+    CharacterTraitExpression,
+    InheritedTrait,
+    RelationshipHistory,
+    RelationshipType,
+)
 from app.models.series import Series
 from app.models.universe import Universe
 from app.models.world import (
@@ -75,7 +89,7 @@ from app.services.settings_service import get_or_create_settings
 from app.utils.time_utils import utc_now
 
 EXPORT_FORMAT = "storyverse-export"
-EXPORT_SCHEMA_VERSION = 5
+EXPORT_SCHEMA_VERSION = 6
 
 
 def export_all_data(db: Session) -> ExportDataPayload:
@@ -285,11 +299,10 @@ def export_all_data(db: Session) -> ExportDataPayload:
     ]
 
     # Lore Database (V0.5)
-    import json as _json
     lore_cats_export = [
         {
             "name": lc.name, "description": lc.description, "is_custom": lc.is_custom,
-            "field_definitions": _json.loads(lc.field_definitions_json or "[]"),
+            "field_definitions": json.loads(lc.field_definitions_json or "[]"),
         }
         for lc in db.scalars(select(LoreCategory).where(LoreCategory.is_custom.is_(True))).all()
     ]
@@ -306,7 +319,7 @@ def export_all_data(db: Session) -> ExportDataPayload:
         vers = [
             {
                 "version_number": v.version_number,
-                "snapshot": _json.loads(v.snapshot_json or "{}"),
+                "snapshot": json.loads(v.snapshot_json or "{}"),
                 "change_reason": v.change_reason,
             }
             for v in db.scalars(select(LoreVersion).where(LoreVersion.lore_id == le.id).order_by(LoreVersion.version_number.asc())).all()
@@ -326,7 +339,7 @@ def export_all_data(db: Session) -> ExportDataPayload:
             "origin": le.origin, "history": le.history, "tags": le.tags,
             "canon_status": le.canon_status, "canon_change_reason": le.canon_change_reason,
             "references_notes": le.references_notes,
-            "details": _json.loads(le.details_json or "{}"),
+            "details": json.loads(le.details_json or "{}"),
             "rule_scope": le.rule_scope, "rule_exceptions": le.rule_exceptions,
             "rule_conflicts_note": le.rule_conflicts_note, "version_number": le.version_number,
             "references": refs, "versions": vers, "associations": assocs, "artifact_history": ah,
@@ -337,6 +350,135 @@ def export_all_data(db: Session) -> ExportDataPayload:
             "relation_type": r.relation_type, "notes": r.notes,
         }
         for r in db.scalars(select(LoreRelationship)).all()
+    ]
+
+    # Relationships & Bloodlines (V0.6)
+    rel_types_export = [
+        {
+            "name": rt.name, "reverse_name": rt.reverse_name, "category": rt.category,
+            "is_bidirectional": rt.is_bidirectional, "is_ancestry": rt.is_ancestry,
+        }
+        for rt in db.scalars(select(RelationshipType).where(RelationshipType.is_custom.is_(True))).all()
+    ]
+    char_rels_export = []
+    for cr in db.scalars(select(CharacterRelationship).order_by(CharacterRelationship.id.asc())).all():
+        hist = [
+            {
+                "title": h.title, "description": h.description,
+                "state_before": h.state_before, "state_after": h.state_after,
+                "project_export_id": h.project_id, "timeline_reference": h.timeline_reference,
+            }
+            for h in db.scalars(select(RelationshipHistory).where(RelationshipHistory.relationship_id == cr.id).order_by(RelationshipHistory.id.asc())).all()
+        ]
+        char_rels_export.append({
+            "export_id": cr.id,
+            "universe_export_id": cr.universe_id,
+            "source_character_export_id": cr.source_character_id,
+            "target_character_export_id": cr.target_character_id,
+            "relationship_type": cr.relationship_type,
+            "reverse_label": cr.reverse_label,
+            "category": cr.category,
+            "is_mutual": cr.is_mutual,
+            "is_ancestry": cr.is_ancestry,
+            "lineage_kind": cr.lineage_kind,
+            "status": cr.status,
+            "importance": cr.importance,
+            "description": cr.description,
+            "start_ref": cr.start_ref,
+            "end_ref": cr.end_ref,
+            "faction_lore_export_id": cr.faction_lore_id,
+            "canon_status": cr.canon_status,
+            "notes": cr.notes,
+            "history": hist,
+        })
+
+    traits_export = [
+        {
+            "export_id": tr.id,
+            "universe_export_id": tr.universe_id,
+            "name": tr.name,
+            "category": tr.category,
+            "description": tr.description,
+            "origin": tr.origin,
+            "inheritance_conditions": tr.inheritance_conditions,
+            "known_exceptions": tr.known_exceptions,
+            "linked_lore_export_id": tr.linked_lore_id,
+            "canon_status": tr.canon_status,
+            "notes": tr.notes,
+        }
+        for tr in db.scalars(select(InheritedTrait).order_by(InheritedTrait.id.asc())).all()
+    ]
+
+    bloodlines_export = []
+    for bl in db.scalars(select(Bloodline).order_by(Bloodline.id.asc())).all():
+        branches = [
+            {
+                "export_id": br.id,
+                "parent_branch_export_id": br.parent_branch_id,
+                "founding_character_export_id": br.founding_character_id,
+                "primary_location_export_id": br.primary_location_id,
+                "name": br.name, "origin": br.origin, "description": br.description,
+                "historical_background": br.historical_background,
+                "distinguishing_traits": br.distinguishing_traits,
+                "status": br.status, "notes": br.notes,
+            }
+            for br in db.scalars(select(BloodlineBranch).where(BloodlineBranch.bloodline_id == bl.id).order_by(BloodlineBranch.id.asc())).all()
+        ]
+        members = [
+            {
+                "character_export_id": m.character_id,
+                "branch_export_id": m.branch_id,
+                "lineage_type": m.lineage_type,
+                "generation_label": m.generation_label,
+                "is_confirmed": m.is_confirmed,
+                "notes": m.notes,
+            }
+            for m in db.scalars(select(BloodlineMembership).where(BloodlineMembership.bloodline_id == bl.id)).all()
+        ]
+        bl_traits = [
+            {
+                "trait_export_id": bt.trait_id,
+                "branch_export_id": bt.branch_id,
+                "notes": bt.notes,
+            }
+            for bt in db.scalars(select(BloodlineTrait).where(BloodlineTrait.bloodline_id == bl.id)).all()
+        ]
+        events = [
+            {
+                "branch_export_id": ev.branch_id,
+                "event_type": ev.event_type, "name": ev.name, "description": ev.description,
+                "location_export_id": ev.location_id, "timeline_reference": ev.timeline_reference,
+                "status_before": ev.status_before, "status_after": ev.status_after,
+                "relevant_character_export_ids": json.loads(ev.relevant_character_ids_json or "[]"),
+                "lore_refs": json.loads(ev.lore_refs_json or "[]"),
+                "notes": ev.notes,
+            }
+            for ev in db.scalars(select(BloodlineHistoricalEvent).where(BloodlineHistoricalEvent.bloodline_id == bl.id).order_by(BloodlineHistoricalEvent.id.asc())).all()
+        ]
+        bloodlines_export.append({
+            "export_id": bl.id, "universe_export_id": bl.universe_id,
+            "name": bl.name, "alt_names": bl.alt_names, "description": bl.description,
+            "origin": bl.origin, "founding_ancestor_export_id": bl.founding_ancestor_id,
+            "primary_location_export_id": bl.primary_location_id,
+            "civilization_export_id": bl.civilization_id,
+            "species_export_id": bl.species_id,
+            "historical_background": bl.historical_background,
+            "special_characteristics": bl.special_characteristics,
+            "political_significance": bl.political_significance,
+            "status": bl.status, "canon_status": bl.canon_status,
+            "tags": bl.tags, "notes": bl.notes,
+            "branches": branches, "memberships": members, "traits": bl_traits, "events": events,
+        })
+
+    trait_expr_export = [
+        {
+            "character_export_id": ex.character_id,
+            "trait_export_id": ex.trait_id,
+            "bloodline_export_id": ex.bloodline_id,
+            "expression_status": ex.expression_status,
+            "notes": ex.notes,
+        }
+        for ex in db.scalars(select(CharacterTraitExpression)).all()
     ]
 
     return ExportDataPayload(
@@ -358,6 +500,11 @@ def export_all_data(db: Session) -> ExportDataPayload:
         lore_categories=lore_cats_export,
         lore_entries=lore_entries_export,
         lore_relationships=lore_rels_export,
+        relationship_types=rel_types_export,
+        character_relationships=char_rels_export,
+        bloodlines=bloodlines_export,
+        inherited_traits=traits_export,
+        character_trait_expressions=trait_expr_export,
         settings={"theme": settings.theme},
     )
 
@@ -937,14 +1084,13 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
             db.add(CharacterCivilization(character_id=ch_o.id, civilization_id=co.id, role_note=lk.get("role_note", ""), created_at=now))
 
     # 7. Lore Database (V0.5)
-    import json as _json
     for lc in request.payload.get("lore_categories", []) or []:
         if isinstance(lc, dict) and str(lc.get("name", "")).strip():
             nm = lc["name"].strip()
             if db.scalar(select(LoreCategory).where(LoreCategory.name.ilike(nm))) is None:
                 db.add(LoreCategory(
                     name=nm, description=lc.get("description", ""), is_custom=True,
-                    field_definitions_json=_json.dumps(lc.get("field_definitions", []), ensure_ascii=False),
+                    field_definitions_json=json.dumps(lc.get("field_definitions", []), ensure_ascii=False),
                     created_at=now,
                 ))
     lore_export_map: dict[Any, LoreEntry] = {}
@@ -974,7 +1120,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
             canon_status=item.get("canon_status", "Unconfirmed"),
             canon_change_reason=item.get("canon_change_reason", ""),
             references_notes=item.get("references_notes", ""),
-            details_json=_json.dumps(item.get("details", {}), ensure_ascii=False),
+            details_json=json.dumps(item.get("details", {}), ensure_ascii=False),
             rule_scope=item.get("rule_scope", ""),
             rule_exceptions=item.get("rule_exceptions", ""),
             rule_conflicts_note=item.get("rule_conflicts_note", ""),
@@ -998,7 +1144,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
             if isinstance(v, dict):
                 db.add(LoreVersion(
                     lore_id=nl.id, version_number=v.get("version_number", 1),
-                    snapshot_json=_json.dumps(v.get("snapshot", {}), ensure_ascii=False),
+                    snapshot_json=json.dumps(v.get("snapshot", {}), ensure_ascii=False),
                     change_reason=v.get("change_reason", ""), created_at=now,
                 ))
         for h in item.get("artifact_history", []) or []:
@@ -1017,6 +1163,238 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
         if so and to and so.id != to.id and not db.scalar(select(LoreRelationship).where(LoreRelationship.source_lore_id == so.id, LoreRelationship.target_lore_id == to.id, LoreRelationship.relation_type == rt)):
             db.add(LoreRelationship(source_lore_id=so.id, target_lore_id=to.id, relation_type=rt, notes=r.get("notes", ""), created_at=now))
 
+    # 8. Relationships & Bloodlines (V0.6)
+    rels_imp = bls_imp = traits_imp = 0
+    for rt_item in request.payload.get("relationship_types", []) or []:
+        if isinstance(rt_item, dict) and str(rt_item.get("name", "")).strip():
+            nm = rt_item["name"].strip()
+            if db.scalar(select(RelationshipType).where(RelationshipType.name.ilike(nm))) is None:
+                db.add(RelationshipType(
+                    name=nm, reverse_name=rt_item.get("reverse_name", nm),
+                    category=rt_item.get("category", "Custom"),
+                    is_bidirectional=bool(rt_item.get("is_bidirectional", True)),
+                    is_ancestry=bool(rt_item.get("is_ancestry", False)),
+                    is_custom=True, created_at=now,
+                ))
+
+    for cr_item in request.payload.get("character_relationships", []) or []:
+        if not isinstance(cr_item, dict):
+            continue
+        sc = char_export_map.get(cr_item.get("source_character_export_id"))
+        tc = char_export_map.get(cr_item.get("target_character_export_id"))
+        if not sc or not tc or sc.id == tc.id:
+            continue
+        rtype = str(cr_item.get("relationship_type", "")).strip()
+        if not rtype:
+            continue
+        dup = db.scalar(select(CharacterRelationship).where(
+            CharacterRelationship.source_character_id == sc.id,
+            CharacterRelationship.target_character_id == tc.id,
+            CharacterRelationship.relationship_type.ilike(rtype),
+        ))
+        if dup:
+            continue
+        fl = lore_export_map.get(cr_item.get("faction_lore_export_id"))
+        tu = uni_export_map.get(cr_item.get("universe_export_id"))
+        ncr = CharacterRelationship(
+            universe_id=tu.id if tu else sc.universe_id,
+            source_character_id=sc.id,
+            target_character_id=tc.id,
+            relationship_type=rtype,
+            reverse_label=cr_item.get("reverse_label", rtype),
+            category=cr_item.get("category", "Social"),
+            is_mutual=bool(cr_item.get("is_mutual", False)),
+            is_ancestry=bool(cr_item.get("is_ancestry", False)),
+            lineage_kind=cr_item.get("lineage_kind", ""),
+            status=cr_item.get("status", "Active"),
+            importance=cr_item.get("importance", "Secondary"),
+            description=cr_item.get("description", ""),
+            start_ref=cr_item.get("start_ref", ""),
+            end_ref=cr_item.get("end_ref", ""),
+            faction_lore_id=fl.id if fl else None,
+            canon_status=cr_item.get("canon_status", "Confirmed Canon"),
+            notes=cr_item.get("notes", ""),
+            created_at=now, updated_at=now,
+        )
+        db.add(ncr)
+        db.flush()
+        for h in cr_item.get("history", []) or []:
+            if isinstance(h, dict) and str(h.get("title", "")).strip():
+                pr = proj_export_map.get(h.get("project_export_id"))
+                db.add(RelationshipHistory(
+                    relationship_id=ncr.id, title=h["title"].strip(),
+                    description=h.get("description", ""),
+                    state_before=h.get("state_before", ""), state_after=h.get("state_after", ""),
+                    project_id=pr.id if pr else None,
+                    timeline_reference=h.get("timeline_reference", ""),
+                    created_at=now,
+                ))
+        rels_imp += 1
+
+    trait_export_map: dict[Any, InheritedTrait] = {}
+    for tr_item in request.payload.get("inherited_traits", []) or []:
+        if not isinstance(tr_item, dict) or not str(tr_item.get("name", "")).strip():
+            continue
+        exp_id = tr_item.get("export_id", tr_item.get("id"))
+        tu = uni_export_map.get(tr_item.get("universe_export_id"))
+        tuid = tu.id if tu else None
+        raw_name = tr_item["name"].strip()
+        existing_tr = db.scalar(select(InheritedTrait).where(InheritedTrait.universe_id == tuid, InheritedTrait.name.ilike(raw_name)))
+        if existing_tr and request.duplicate_strategy == "skip":
+            if exp_id is not None:
+                trait_export_map[exp_id] = existing_tr
+            continue
+        ll = lore_export_map.get(tr_item.get("linked_lore_export_id"))
+        ntr = InheritedTrait(
+            universe_id=tuid,
+            name=f"{raw_name} (Imported)" if existing_tr else raw_name,
+            category=tr_item.get("category", "Physical"),
+            description=tr_item.get("description", ""),
+            origin=tr_item.get("origin", ""),
+            inheritance_conditions=tr_item.get("inheritance_conditions", ""),
+            known_exceptions=tr_item.get("known_exceptions", ""),
+            linked_lore_id=ll.id if ll else None,
+            canon_status=tr_item.get("canon_status", "Confirmed Canon"),
+            notes=tr_item.get("notes", ""),
+            created_at=now, updated_at=now,
+        )
+        db.add(ntr)
+        db.flush()
+        if exp_id is not None:
+            trait_export_map[exp_id] = ntr
+        traits_imp += 1
+
+    bl_export_map: dict[Any, Bloodline] = {}
+    for bl_item in request.payload.get("bloodlines", []) or []:
+        if not isinstance(bl_item, dict) or not str(bl_item.get("name", "")).strip():
+            continue
+        exp_id = bl_item.get("export_id", bl_item.get("id"))
+        tu = uni_export_map.get(bl_item.get("universe_export_id"))
+        tuid = tu.id if tu else None
+        raw_name = bl_item["name"].strip()
+        existing_bl = db.scalar(select(Bloodline).where(Bloodline.universe_id == tuid, Bloodline.name.ilike(raw_name)))
+        if existing_bl and request.duplicate_strategy == "skip":
+            if exp_id is not None:
+                bl_export_map[exp_id] = existing_bl
+            continue
+        fa = char_export_map.get(bl_item.get("founding_ancestor_export_id"))
+        pl = loc_export_map.get(bl_item.get("primary_location_export_id"))
+        cv = civ_export_map.get(bl_item.get("civilization_export_id"))
+        sp = sp_export_map.get(bl_item.get("species_export_id"))
+        nbl = Bloodline(
+            universe_id=tuid,
+            name=f"{raw_name} (Imported)" if existing_bl else raw_name,
+            alt_names=bl_item.get("alt_names", ""),
+            description=bl_item.get("description", ""),
+            origin=bl_item.get("origin", ""),
+            founding_ancestor_id=fa.id if fa else None,
+            primary_location_id=pl.id if pl else None,
+            civilization_id=cv.id if cv else None,
+            species_id=sp.id if sp else None,
+            historical_background=bl_item.get("historical_background", ""),
+            special_characteristics=bl_item.get("special_characteristics", ""),
+            political_significance=bl_item.get("political_significance", ""),
+            status=bl_item.get("status", "Active"),
+            canon_status=bl_item.get("canon_status", "Confirmed Canon"),
+            tags=bl_item.get("tags", ""), notes=bl_item.get("notes", ""),
+            created_at=now, updated_at=now,
+        )
+        db.add(nbl)
+        db.flush()
+        if exp_id is not None:
+            bl_export_map[exp_id] = nbl
+
+        branch_map: dict[Any, BloodlineBranch] = {}
+        for br_item in bl_item.get("branches", []) or []:
+            if not isinstance(br_item, dict) or not str(br_item.get("name", "")).strip():
+                continue
+            bfc = char_export_map.get(br_item.get("founding_character_export_id"))
+            bpl = loc_export_map.get(br_item.get("primary_location_export_id"))
+            nbr = BloodlineBranch(
+                bloodline_id=nbl.id,
+                founding_character_id=bfc.id if bfc else None,
+                primary_location_id=bpl.id if bpl else None,
+                name=br_item["name"].strip(),
+                origin=br_item.get("origin", ""), description=br_item.get("description", ""),
+                historical_background=br_item.get("historical_background", ""),
+                distinguishing_traits=br_item.get("distinguishing_traits", ""),
+                status=br_item.get("status", "Active"), notes=br_item.get("notes", ""),
+                created_at=now, updated_at=now,
+            )
+            db.add(nbr)
+            db.flush()
+            b_exp = br_item.get("export_id")
+            if b_exp is not None:
+                branch_map[b_exp] = nbr
+        for br_item in bl_item.get("branches", []) or []:
+            b_exp = br_item.get("export_id")
+            bp_exp = br_item.get("parent_branch_export_id")
+            if b_exp in branch_map and bp_exp in branch_map and branch_map[b_exp].id != branch_map[bp_exp].id:
+                branch_map[b_exp].parent_branch_id = branch_map[bp_exp].id
+
+        for m in bl_item.get("memberships", []) or []:
+            ch_o = char_export_map.get(m.get("character_export_id"))
+            br_o = branch_map.get(m.get("branch_export_id"))
+            if ch_o and not db.scalar(select(BloodlineMembership).where(
+                BloodlineMembership.bloodline_id == nbl.id,
+                BloodlineMembership.character_id == ch_o.id,
+                BloodlineMembership.branch_id == (br_o.id if br_o else None),
+            )):
+                db.add(BloodlineMembership(
+                    bloodline_id=nbl.id, branch_id=br_o.id if br_o else None, character_id=ch_o.id,
+                    lineage_type=m.get("lineage_type", "Biological"),
+                    generation_label=m.get("generation_label", ""),
+                    is_confirmed=bool(m.get("is_confirmed", True)),
+                    notes=m.get("notes", ""), created_at=now,
+                ))
+        for bt in bl_item.get("traits", []) or []:
+            tr_o = trait_export_map.get(bt.get("trait_export_id"))
+            br_o = branch_map.get(bt.get("branch_export_id"))
+            if tr_o and not db.scalar(select(BloodlineTrait).where(
+                BloodlineTrait.bloodline_id == nbl.id,
+                BloodlineTrait.branch_id == (br_o.id if br_o else None),
+                BloodlineTrait.trait_id == tr_o.id,
+            )):
+                db.add(BloodlineTrait(
+                    bloodline_id=nbl.id, branch_id=br_o.id if br_o else None,
+                    trait_id=tr_o.id, notes=bt.get("notes", ""), created_at=now,
+                ))
+        for ev in bl_item.get("events", []) or []:
+            if isinstance(ev, dict) and str(ev.get("name", "")).strip():
+                br_o = branch_map.get(ev.get("branch_export_id"))
+                el = loc_export_map.get(ev.get("location_export_id"))
+                mapped_cids = [
+                    char_export_map[cid].id
+                    for cid in (ev.get("relevant_character_export_ids") or [])
+                    if cid in char_export_map
+                ]
+                db.add(BloodlineHistoricalEvent(
+                    bloodline_id=nbl.id, branch_id=br_o.id if br_o else None,
+                    event_type=ev.get("event_type", "Other"), name=ev["name"].strip(),
+                    description=ev.get("description", ""), location_id=el.id if el else None,
+                    timeline_reference=ev.get("timeline_reference", ""),
+                    status_before=ev.get("status_before", ""), status_after=ev.get("status_after", ""),
+                    relevant_character_ids_json=json.dumps(mapped_cids),
+                    lore_refs_json=json.dumps(ev.get("lore_refs", []), ensure_ascii=False),
+                    notes=ev.get("notes", ""), created_at=now,
+                ))
+        bls_imp += 1
+
+    for ex_item in request.payload.get("character_trait_expressions", []) or []:
+        ch_o = char_export_map.get(ex_item.get("character_export_id"))
+        tr_o = trait_export_map.get(ex_item.get("trait_export_id"))
+        bl_o = bl_export_map.get(ex_item.get("bloodline_export_id"))
+        if ch_o and tr_o and not db.scalar(select(CharacterTraitExpression).where(
+            CharacterTraitExpression.character_id == ch_o.id,
+            CharacterTraitExpression.trait_id == tr_o.id,
+        )):
+            db.add(CharacterTraitExpression(
+                character_id=ch_o.id, trait_id=tr_o.id,
+                bloodline_id=bl_o.id if bl_o else None,
+                expression_status=ex_item.get("expression_status", "Expressed"),
+                notes=ex_item.get("notes", ""), created_at=now, updated_at=now,
+            ))
+
     if request.import_theme and imported_theme:
         settings = get_or_create_settings(db)
         settings.theme = imported_theme
@@ -1027,7 +1405,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
     message = (
         f"Imported {u_imp} universe(s), {s_imp} series, {p_imp} project(s), {pt_imp} part(s), "
         f"{c_imp} character(s), {locs_imp} location(s), {civs_imp} civilization(s), {sp_imp} species, "
-        f"and {lore_imp} lore entry(ies)."
+        f"{lore_imp} lore entry(ies), {rels_imp} relationship(s), {bls_imp} bloodline(s), and {traits_imp} trait(s)."
     )
     return ImportSummary(
         schema_version_detected=schema_version,
@@ -1038,6 +1416,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
         characters_imported=c_imp, characters_skipped=c_skip, characters_renamed=c_ren,
         locations_imported=locs_imp, civilizations_imported=civs_imp, species_imported=sp_imp,
         lore_imported=lore_imp,
+        relationships_imported=rels_imp, bloodlines_imported=bls_imp, traits_imported=traits_imp,
         warnings=warnings,
         message=message,
     )

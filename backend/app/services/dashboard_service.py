@@ -11,11 +11,13 @@ from app.models.character import Character
 from app.models.lore import LoreEntry
 from app.models.part import Part
 from app.models.project import Project
+from app.models.relationship import Bloodline, BloodlineBranch, BloodlineMembership, CharacterRelationship
 from app.models.series import Series
 from app.models.universe import Universe
 from app.models.world import Civilization, Location, Species
 from app.schemas.dashboard import (
     ActivityItem,
+    BloodlineSummaryMini,
     CharacterSummaryMini,
     DashboardResponse,
     DashboardStats,
@@ -225,6 +227,33 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
     universal_laws = int(db.scalar(select(func.count(LoreEntry.id)).where(func.lower(LoreEntry.category) == "universal law")) or 0)
     confirmed_canon = int(db.scalar(select(func.count(LoreEntry.id)).where(LoreEntry.canon_status == "Confirmed Canon")) or 0)
     provisional_canon = int(db.scalar(select(func.count(LoreEntry.id)).where(LoreEntry.canon_status == "Provisional Canon")) or 0)
+    total_relationships = int(db.scalar(select(func.count(CharacterRelationship.id))) or 0)
+    total_family_connections = int(
+        db.scalar(select(func.count(CharacterRelationship.id)).where(func.lower(CharacterRelationship.category) == "family")) or 0
+    )
+    total_bloodlines = int(db.scalar(select(func.count(Bloodline.id))) or 0)
+    total_bloodline_branches = int(db.scalar(select(func.count(BloodlineBranch.id))) or 0)
+    active_bloodlines = int(
+        db.scalar(select(func.count(Bloodline.id)).where(func.lower(Bloodline.status) == "active")) or 0
+    )
+    extinct_bloodlines = int(
+        db.scalar(select(func.count(Bloodline.id)).where(func.lower(Bloodline.status) == "extinct")) or 0
+    )
+    resurrected_bloodlines = int(
+        db.scalar(select(func.count(Bloodline.id)).where(func.lower(Bloodline.status) == "resurrected")) or 0
+    )
+    recent_lineages = []
+    for bl in db.scalars(select(Bloodline).order_by(Bloodline.updated_at.desc(), Bloodline.id.desc()).limit(6)).all():
+        uni = db.get(Universe, bl.universe_id) if bl.universe_id else None
+        b_cnt = int(db.scalar(select(func.count(BloodlineBranch.id)).where(BloodlineBranch.bloodline_id == bl.id)) or 0)
+        m_cnt = int(db.scalar(select(func.count(BloodlineMembership.id)).where(BloodlineMembership.bloodline_id == bl.id)) or 0)
+        recent_lineages.append(
+            BloodlineSummaryMini(
+                id=bl.id, name=bl.name, status=bl.status,
+                universe_name=uni.name if uni else None,
+                branch_count=b_cnt, member_count=m_cnt, updated_at=bl.updated_at,
+            )
+        )
     recent_lore = [
         LoreSummaryMini(
             id=le.id, name=le.name, category=le.category, canon_status=le.canon_status,
@@ -333,6 +362,13 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         universal_laws=universal_laws,
         confirmed_canon=confirmed_canon,
         provisional_canon=provisional_canon,
+        total_relationships=total_relationships,
+        total_family_connections=total_family_connections,
+        total_bloodlines=total_bloodlines,
+        total_bloodline_branches=total_bloodline_branches,
+        active_bloodlines=active_bloodlines,
+        extinct_bloodlines=extinct_bloodlines,
+        resurrected_bloodlines=resurrected_bloodlines,
         characters_by_category=chars_by_category,
         characters_by_status=chars_by_status,
         unassigned_projects=unassigned_projects,
@@ -351,4 +387,5 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         recent_characters_updated=recent_chars_updated,
         recent_locations=recent_locations,
         recent_lore=recent_lore,
+        recent_lineages=recent_lineages,
     )

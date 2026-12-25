@@ -118,7 +118,7 @@ export function renderPlaceholderView(container, moduleInfo) {
         <div class="callout callout--info" style="text-align:left; max-width:560px; margin:0 auto 26px;">
           ${icon("info")}
           <div>
-            <strong>Storyverse V0.5</strong> includes Universes, Series, Books, Parts, Character Studio, World Builder, and the Lore Database with Canon Management. This module will be added in a future release without losing any of your existing data.
+            <strong>Storyverse V0.6</strong> includes Universes, Series, Books, Parts, Character Studio, World Builder, Lore Database with Canon Management, and Relationships &amp; Bloodlines. This module will be added in a future release without losing any of your existing data.
           </div>
         </div>
         <div class="empty-state__actions">

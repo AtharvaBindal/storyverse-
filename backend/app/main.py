@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 import app.config as config
 from app.database import SessionLocal, dispose_engine, run_migrations
-from app.routers import characters, dashboard, lore, parts, projects, search, series, settings, universes, worlds
+from app.routers import characters, dashboard, lore, parts, projects, relationships, search, series, settings, universes, worlds
 from app.services.settings_service import get_or_create_settings
 
 
@@ -33,7 +33,7 @@ def create_app() -> FastAPI:
     application = FastAPI(
         title=f"{config.APP_NAME} API",
         version=config.APP_VERSION,
-        description="Local-first worldbuilding and novel-management platform (V0.5 Lore Database & Canon Management).",
+        description="Local-first worldbuilding and novel-management platform (V0.6 Relationships & Bloodlines).",
         lifespan=lifespan,
     )
 
@@ -55,6 +55,7 @@ def create_app() -> FastAPI:
     application.include_router(characters.router)
     application.include_router(worlds.router)
     application.include_router(lore.router)
+    application.include_router(relationships.router)
     application.include_router(search.router)
     application.include_router(settings.router)
 

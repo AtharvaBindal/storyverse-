@@ -26,6 +26,18 @@ from app.models.lore import (
 )
 from app.models.part import Part
 from app.models.project import Project
+from app.models.relationship import (
+    Bloodline,
+    BloodlineBranch,
+    BloodlineHistoricalEvent,
+    BloodlineMembership,
+    BloodlineTrait,
+    CharacterRelationship,
+    CharacterTraitExpression,
+    InheritedTrait,
+    RelationshipHistory,
+    RelationshipType,
+)
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
 from app.models.universe import Universe
@@ -55,4 +67,8 @@ __all__ = [
     "CharacterSpecies", "CharacterCivilization", "MapAsset", "MapMarker",
     "LoreCategory", "LoreEntry", "LoreRelationship", "LoreReference",
     "LoreVersion", "LoreEntityAssociation", "ArtifactHistoryEvent",
+    "RelationshipType", "CharacterRelationship", "RelationshipHistory",
+    "Bloodline", "BloodlineBranch", "BloodlineMembership",
+    "InheritedTrait", "BloodlineTrait", "CharacterTraitExpression",
+    "BloodlineHistoricalEvent",
 ]
