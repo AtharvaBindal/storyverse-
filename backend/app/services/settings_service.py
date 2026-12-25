@@ -15,6 +15,7 @@ from app.models.project import Project
 from app.models.relationship import Bloodline, CharacterRelationship
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
+from app.models.timeline import Event, Timeline, TimeSystem
 from app.models.universe import Universe
 from app.models.world import Civilization, Location, Species
 from app.schemas.dashboard import StorageStats
@@ -77,6 +78,9 @@ def get_app_info(db: Session) -> AppInfoResponse:
     lore_count = int(db.scalar(select(func.count(LoreEntry.id))) or 0)
     relationship_count = int(db.scalar(select(func.count(CharacterRelationship.id))) or 0)
     bloodline_count = int(db.scalar(select(func.count(Bloodline.id))) or 0)
+    event_count = int(db.scalar(select(func.count(Event.id))) or 0)
+    timeline_count = int(db.scalar(select(func.count(Timeline.id))) or 0)
+    time_system_count = int(db.scalar(select(func.count(TimeSystem.id))) or 0)
     return AppInfoResponse(
         app_name=config.APP_NAME,
         version=config.APP_VERSION,
@@ -107,6 +111,9 @@ def get_app_info(db: Session) -> AppInfoResponse:
         lore_count=lore_count,
         relationship_count=relationship_count,
         bloodline_count=bloodline_count,
+        event_count=event_count,
+        timeline_count=timeline_count,
+        time_system_count=time_system_count,
     )
 
 

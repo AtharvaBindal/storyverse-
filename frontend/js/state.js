@@ -86,6 +86,24 @@ export const state = {
     traitCategory: "",
     globalQuery: "",
   },
+  timelineView: {
+    tab: "main", // "main" | "parallel" | "character" | "location" | "systems" | "conversions" | "knowledge" | "warnings"
+    selectedEventId: null,
+    search: "",
+    universeId: "",
+    timelineId: "",
+    characterId: "",
+    locationId: "",
+    category: "",
+    canonStatus: "",
+    precision: "",
+    sort: "chrono_asc",
+    compareA: "",
+    compareB: "",
+    zoom: 1,
+    page: 0,
+    pageSize: 30,
+  },
 };
 
 export function applyTheme(themeName) {

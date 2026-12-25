@@ -330,6 +330,7 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
   let partsList = [];
   let connections = null;
   let allTraits = [];
+  let charTimeline = null;
   try {
     [ch, universes, seriesList, projects] = await Promise.all([
       api.getCharacter(characterId, { touch: true }),
@@ -338,9 +339,10 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
       api.listProjects({ sort: "title_asc" }),
     ]);
     if (tab === "overview") {
-      [connections, allTraits] = await Promise.all([
+      [connections, allTraits, charTimeline] = await Promise.all([
         api.getCharacterConnections(characterId),
         api.listInheritedTraits({}),
+        api.getCharacterTimeline(characterId),
       ]);
     }
     if (tab === "development") {
@@ -559,6 +561,28 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
                 : ""
             }
           </div>
+        </section>
+        <!-- Integrated V0.7 Experienced Time, Events & Knowledge Records -->
+        <section class="panel panel__body--padded">
+          <div class="section-bar" style="margin-bottom:10px;">
+            <div>
+              <h3 class="panel__title">Experienced Time, Events &amp; Knowledge</h3>
+              <p class="panel__subtitle">${(charTimeline?.events || []).length} event(s) · ${(charTimeline?.knowledge_records || []).length} knowledge record(s)</p>
+            </div>
+            <button type="button" class="btn btn--ghost btn--sm" data-open-tl-view="${ch.id}">${icon("clock")} <span>Open Timeline</span></button>
+          </div>
+          <form id="char-exp-time-form" class="form-grid" style="margin-bottom:12px;">
+            <div class="form-row">
+              <div class="field"><label class="field__label">Chronological Age</label><input name="chronological_age_label" class="input" value="${escapeHtml(charTimeline?.experienced_time?.chronological_age_label || "")}" placeholder="e.g. 142 years external" /></div>
+              <div class="field"><label class="field__label">Subjective / Experienced Age</label><input name="subjective_age_label" class="input" value="${escapeHtml(charTimeline?.experienced_time?.subjective_age_label || "")}" placeholder="e.g. 26 years local" /></div>
+              <div class="field"><label class="field__label">Time in Stasis</label><input name="time_in_stasis" class="input" value="${escapeHtml(charTimeline?.experienced_time?.time_in_stasis || "")}" placeholder="e.g. 100 years" /></div>
+            </div>
+            <div class="field"><label class="field__label">Temporal Anomaly Delta / Dimensional Time</label><input name="time_in_other_dimensions" class="input" value="${escapeHtml(charTimeline?.experienced_time?.time_in_other_dimensions || "")}" placeholder="e.g. Spent 3 days in Realm B = 16 years external" /></div>
+            <div><button type="submit" class="btn btn--secondary btn--sm">Save Experienced Time</button></div>
+          </form>
+          ${(charTimeline?.knowledge_records || []).length
+            ? `<div class="metric-chips">${charTimeline.knowledge_records.map((k) => `<span class="badge badge--series">${escapeHtml(k.information_title)} (${escapeHtml(k.how_learned)} · ${escapeHtml(k.is_accurate)})</span>`).join("")}</div>`
+            : `<p class="field__hint">No explicit knowledge records yet (events happening never imply this character knows about them).</p>`}
         </section>
       </div>
     `;
@@ -1121,6 +1145,25 @@ async function renderCharacterDetail(container, characterId, onNavigate) {
     }
   });
 
+  container.querySelectorAll("[data-open-tl-view]").forEach((b) => {
+    b.addEventListener("click", () => navigate("timeline", { timelineTab: "main", timelineCharId: String(b.dataset.openTlView), eventId: null }));
+  });
+  container.querySelector("#char-exp-time-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    try {
+      await api.saveCharacterExperiencedTime(ch.id, {
+        chronological_age_label: String(fd.get("chronological_age_label") || ""),
+        subjective_age_label: String(fd.get("subjective_age_label") || ""),
+        time_in_stasis: String(fd.get("time_in_stasis") || ""),
+        time_in_other_dimensions: String(fd.get("time_in_other_dimensions") || ""),
+      });
+      showToast("Experienced time saved.", "success");
+      refresh();
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  });
   container.querySelector("#char-appearance-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const fd = new FormData(e.target);

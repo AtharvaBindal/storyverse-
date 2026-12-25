@@ -619,4 +619,120 @@ export const api = {
   deleteInheritedTrait(id) {
     return request(`/api/inherited-traits/${id}`, { method: "DELETE" });
   },
+
+  // Timeline & Temporal Canon (V0.7)
+  getTimelineMeta() {
+    return request("/api/timeline-meta");
+  },
+  listTimeSystems(universeId = "") {
+    return request(`/api/time-systems${buildQuery({ universe_id: universeId })}`);
+  },
+  createTimeSystem(payload) {
+    return request("/api/time-systems", { method: "POST", body: payload });
+  },
+  updateTimeSystem(id, payload) {
+    return request(`/api/time-systems/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteTimeSystem(id) {
+    return request(`/api/time-systems/${id}`, { method: "DELETE" });
+  },
+  addTimeUnit(tsId, payload) {
+    return request(`/api/time-systems/${tsId}/units`, { method: "POST", body: payload });
+  },
+  deleteTimeUnit(unitId) {
+    return request(`/api/time-units/${unitId}`, { method: "DELETE" });
+  },
+  listTimeConversions() {
+    return request("/api/time-conversions");
+  },
+  createTimeConversion(payload) {
+    return request("/api/time-conversions", { method: "POST", body: payload });
+  },
+  deleteTimeConversion(id) {
+    return request(`/api/time-conversions/${id}`, { method: "DELETE" });
+  },
+  calculateTimeConversion(payload) {
+    return request("/api/time-conversions/calculate", { method: "POST", body: payload });
+  },
+  listTimelines(universeId = "") {
+    return request(`/api/timelines${buildQuery({ universe_id: universeId })}`);
+  },
+  createTimeline(payload) {
+    return request("/api/timelines", { method: "POST", body: payload });
+  },
+  updateTimeline(id, payload) {
+    return request(`/api/timelines/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteTimeline(id) {
+    return request(`/api/timelines/${id}`, { method: "DELETE" });
+  },
+  branchTimeline(tlId, payload) {
+    return request(`/api/timelines/${tlId}/branch`, { method: "POST", body: payload });
+  },
+  compareTimelines(a, b) {
+    return request(`/api/timelines/compare${buildQuery({ a, b })}`);
+  },
+  assignEventToTimeline(tlId, eventId, displayNote = "") {
+    return request(`/api/timelines/${tlId}/events`, { method: "POST", body: { event_id: eventId, display_note: displayNote } });
+  },
+  removeEventFromTimeline(tlId, eventId) {
+    return request(`/api/timelines/${tlId}/events/${eventId}`, { method: "DELETE" });
+  },
+  listEvents({ search = "", universeId = "", timelineId = "", characterId = "", locationId = "", category = "", canonStatus = "", precision = "", sort = "chrono_asc", limit = 60, offset = 0 } = {}) {
+    return request(`/api/events${buildQuery({ search, universe_id: universeId, timeline_id: timelineId, character_id: characterId, location_id: locationId, category, canon_status: canonStatus, precision, sort, limit, offset })}`);
+  },
+  getEvent(id) {
+    return request(`/api/events/${id}`);
+  },
+  createEvent(payload) {
+    return request("/api/events", { method: "POST", body: payload });
+  },
+  updateEvent(id, payload) {
+    return request(`/api/events/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteEvent(id) {
+    return request(`/api/events/${id}`, { method: "DELETE" });
+  },
+  addEventTimestamp(eventId, payload) {
+    return request(`/api/events/${eventId}/timestamps`, { method: "POST", body: payload });
+  },
+  deleteEventTimestamp(tsId) {
+    return request(`/api/event-timestamps/${tsId}`, { method: "DELETE" });
+  },
+  addEventParticipant(eventId, payload) {
+    return request(`/api/events/${eventId}/participants`, { method: "POST", body: payload });
+  },
+  deleteEventParticipant(partId) {
+    return request(`/api/event-participants/${partId}`, { method: "DELETE" });
+  },
+  addEventRelationship(payload) {
+    return request("/api/event-relationships", { method: "POST", body: payload });
+  },
+  deleteEventRelationship(relId) {
+    return request(`/api/event-relationships/${relId}`, { method: "DELETE" });
+  },
+  addChronologySource(eventId, payload) {
+    return request(`/api/events/${eventId}/sources`, { method: "POST", body: payload });
+  },
+  deleteChronologySource(sourceId) {
+    return request(`/api/chronology-sources/${sourceId}`, { method: "DELETE" });
+  },
+  getCharacterTimeline(charId) {
+    return request(`/api/characters/${charId}/timeline`);
+  },
+  saveCharacterExperiencedTime(charId, payload) {
+    return request(`/api/characters/${charId}/experienced-time`, { method: "PUT", body: payload });
+  },
+  listKnowledgeRecords({ characterId = "", eventId = "", search = "" } = {}) {
+    return request(`/api/knowledge-records${buildQuery({ character_id: characterId, event_id: eventId, search })}`);
+  },
+  createKnowledgeRecord(payload) {
+    return request("/api/knowledge-records", { method: "POST", body: payload });
+  },
+  deleteKnowledgeRecord(recId) {
+    return request(`/api/knowledge-records/${recId}`, { method: "DELETE" });
+  },
+  listTemporalWarnings() {
+    return request("/api/temporal-warnings");
+  },
 };

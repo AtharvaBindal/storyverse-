@@ -40,6 +40,20 @@ from app.models.relationship import (
 )
 from app.models.series import Series
 from app.models.settings import ApplicationSettings
+from app.models.timeline import (
+    CharacterExperiencedTime,
+    CharacterKnowledgeRecord,
+    ChronologySource,
+    Event,
+    EventParticipant,
+    EventRelationship,
+    EventTimestamp,
+    TimeConversion,
+    Timeline,
+    TimelineEvent,
+    TimeSystem,
+    TimeUnit,
+)
 from app.models.universe import Universe
 from app.models.world import (
     CharacterCivilization,
@@ -71,4 +85,7 @@ __all__ = [
     "Bloodline", "BloodlineBranch", "BloodlineMembership",
     "InheritedTrait", "BloodlineTrait", "CharacterTraitExpression",
     "BloodlineHistoricalEvent",
+    "TimeSystem", "TimeUnit", "TimeConversion", "Timeline", "Event",
+    "TimelineEvent", "EventTimestamp", "EventParticipant", "EventRelationship",
+    "ChronologySource", "CharacterExperiencedTime", "CharacterKnowledgeRecord",
 ]

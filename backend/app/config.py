@@ -12,8 +12,8 @@ import os
 from pathlib import Path
 
 APP_NAME = "Storyverse"
-APP_VERSION = "0.6.0"
-APP_EDITION = "V0.6 — Relationships & Bloodlines"
+APP_VERSION = "0.7.0"
+APP_EDITION = "V0.7 — Timeline & Temporal Canon"
 
 SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
 SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
@@ -289,6 +289,134 @@ TRAIT_CATEGORIES = (
     "Custom",
 )
 TRAIT_EXPRESSION_STATES = ("Expressed", "Dormant", "Suppressed", "Altered", "Awakened", "Absent", "Unknown")
+
+# V0.7 Timeline & Temporal Canon constants
+TIME_SYSTEM_SCOPES = (
+    "Universe",
+    "Dimension",
+    "Realm",
+    "Planet",
+    "Civilization",
+    "Location",
+    "Artificial Environment",
+    "Custom",
+)
+CALENDAR_TYPES = (
+    "Standard",
+    "Planetary",
+    "Civilizational",
+    "Ancient",
+    "Dimensional",
+    "Custom",
+)
+TEMPORAL_CONDITIONS = (
+    "Normal",
+    "Time Dilation",
+    "Time Acceleration",
+    "Time Slowing",
+    "Temporal Stasis",
+    "Temporal Isolation",
+    "Reversed Time Flow",
+    "Variable Time Ratio",
+    "Localized Time Distortion",
+    "Time Loop",
+    "Temporal Anomaly",
+)
+CONVERSION_MODES = ("bidirectional", "source_to_target", "target_to_source", "reversed")
+TIMELINE_TYPES = (
+    "Main",
+    "Alternate",
+    "Historical",
+    "Future",
+    "Simulation",
+    "Branching",
+    "Time Loop",
+    "Custom",
+)
+TIMELINE_STATUSES = ("Confirmed", "Provisional", "Hypothetical", "Abandoned", "Non-Canon")
+EVENT_CATEGORIES = (
+    "Historical",
+    "Personal",
+    "Battle",
+    "Discovery",
+    "Political",
+    "Dimensional",
+    "Temporal",
+    "Birth",
+    "Death",
+    "Bloodline Extinction",
+    "Bloodline Resurrection",
+    "Bloodline Merging",
+    "Bloodline Splitting",
+    "Transcendence",
+    "Inheritance Change",
+    "Lore",
+    "Other",
+)
+EVENT_DURATION_TYPES = (
+    "Instantaneous",
+    "Range",
+    "Approximate",
+    "Unknown",
+    "Ongoing",
+    "Repeating",
+    "Simultaneous",
+)
+DATE_PRECISION_LEVELS = (
+    "Exact Date",
+    "Exact Time",
+    "Approximate Date",
+    "Estimated Range",
+    "Before Event",
+    "After Event",
+    "During Event",
+    "Unknown",
+    "Disputed",
+    "Mythological",
+    "Custom",
+)
+CLOCK_ROLES = (
+    "Primary Story-World",
+    "Reference System",
+    "Local System",
+    "Participant Experienced",
+    "Observer External",
+)
+EVENT_PARTICIPANT_ROLES = (
+    "Participant",
+    "Witness",
+    "Victim",
+    "Observer",
+    "Creator/Initiator",
+    "Learned Later",
+    "Indirectly Affected",
+    "Custom",
+)
+EVENT_RELATION_TYPES = (
+    "Before",
+    "After",
+    "During",
+    "Overlaps",
+    "Caused",
+    "Alternate Version Of",
+    "Repeats",
+    "Consequence Of",
+    "Simultaneous With",
+    "Custom",
+)
+KNOWLEDGE_METHODS = (
+    "Witnessed",
+    "Told",
+    "Discovered Independently",
+    "Inferred",
+    "Rumour",
+    "Record/Archive",
+    "Vision/Anomaly",
+    "Unknown",
+    "Other",
+)
+KNOWLEDGE_ACCURACY = ("Accurate", "Partially Accurate", "Inaccurate", "Unknown")
+KNOWLEDGE_COMPLETENESS = ("Complete", "Partial", "Fragmentary", "Unknown")
 
 MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
 ALLOWED_IMAGE_EXTENSIONS = {

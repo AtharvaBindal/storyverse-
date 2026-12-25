@@ -101,6 +101,12 @@ class DashboardStats(BaseModel):
     active_bloodlines: int = 0
     extinct_bloodlines: int = 0
     resurrected_bloodlines: int = 0
+    total_time_systems: int = 0
+    total_timelines: int = 0
+    total_events: int = 0
+    disputed_events: int = 0
+    total_knowledge_records: int = 0
+    temporal_warnings_count: int = 0
     characters_by_category: dict[str, int] = Field(default_factory=dict)
     characters_by_status: dict[str, int] = Field(default_factory=dict)
     unassigned_projects: int

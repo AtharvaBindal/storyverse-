@@ -9,6 +9,7 @@ import { renderCharactersView } from "./views/characters.js";
 import { renderWorldsView } from "./views/worlds.js";
 import { renderLoreView } from "./views/lore.js";
 import { renderRelationshipsView } from "./views/relationships.js";
+import { renderTimelineView } from "./views/timeline.js";
 import { renderSettingsView } from "./views/settings.js";
 import { FUTURE_MODULES, renderPlaceholderView } from "./views/placeholder.js";
 
@@ -38,8 +39,8 @@ const ROUTE_META = {
     subtitle: "Character connections, family trees, bloodlines, branches, and inherited traits",
   },
   timeline: {
-    title: "Timeline",
-    subtitle: "Planned for an upcoming Storyverse release",
+    title: "Timeline & Temporal Canon",
+    subtitle: "Multiple calendars, temporal conversions, parallel timelines, events, and character knowledge",
   },
   stories: {
     title: "Stories & Chapters",
@@ -80,6 +81,9 @@ export function navigate(route, options = {}) {
   if (options.relId !== undefined) state.relationshipsView.selectedRelId = options.relId;
   if (options.bloodlineId !== undefined) state.relationshipsView.selectedBloodlineId = options.bloodlineId;
   if (options.familyCharId !== undefined) state.relationshipsView.selectedCharId = options.familyCharId;
+  if (options.timelineTab) state.timelineView.tab = options.timelineTab;
+  if (options.eventId !== undefined) state.timelineView.selectedEventId = options.eventId;
+  if (options.timelineCharId !== undefined) state.timelineView.characterId = options.timelineCharId;
 
   if (window.location.hash !== `#${cleanRoute}`) {
     window.location.hash = `#${cleanRoute}`;
@@ -119,6 +123,8 @@ export async function renderCurrentRoute() {
     await renderLoreView(container);
   } else if (route === "relationships") {
     await renderRelationshipsView(container);
+  } else if (route === "timeline") {
+    await renderTimelineView(container);
   } else if (route === "settings") {
     await renderSettingsView(container);
   } else if (FUTURE_MODULES[route]) {

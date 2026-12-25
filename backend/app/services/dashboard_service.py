@@ -13,6 +13,7 @@ from app.models.part import Part
 from app.models.project import Project
 from app.models.relationship import Bloodline, BloodlineBranch, BloodlineMembership, CharacterRelationship
 from app.models.series import Series
+from app.models.timeline import CharacterKnowledgeRecord, Event, Timeline, TimeSystem
 from app.models.universe import Universe
 from app.models.world import Civilization, Location, Species
 from app.schemas.dashboard import (
@@ -242,6 +243,13 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
     resurrected_bloodlines = int(
         db.scalar(select(func.count(Bloodline.id)).where(func.lower(Bloodline.status) == "resurrected")) or 0
     )
+    total_time_systems = int(db.scalar(select(func.count(TimeSystem.id))) or 0)
+    total_timelines = int(db.scalar(select(func.count(Timeline.id))) or 0)
+    total_events = int(db.scalar(select(func.count(Event.id))) or 0)
+    disputed_events = int(db.scalar(select(func.count(Event.id)).where(Event.date_precision == "Disputed")) or 0)
+    total_knowledge_records = int(db.scalar(select(func.count(CharacterKnowledgeRecord.id))) or 0)
+    from app.services.timeline_service import get_temporal_warnings
+    temporal_warnings_count = len(get_temporal_warnings(db))
     recent_lineages = []
     for bl in db.scalars(select(Bloodline).order_by(Bloodline.updated_at.desc(), Bloodline.id.desc()).limit(6)).all():
         uni = db.get(Universe, bl.universe_id) if bl.universe_id else None
@@ -369,6 +377,12 @@ def get_dashboard_data(db: Session) -> DashboardResponse:
         active_bloodlines=active_bloodlines,
         extinct_bloodlines=extinct_bloodlines,
         resurrected_bloodlines=resurrected_bloodlines,
+        total_time_systems=total_time_systems,
+        total_timelines=total_timelines,
+        total_events=total_events,
+        disputed_events=disputed_events,
+        total_knowledge_records=total_knowledge_records,
+        temporal_warnings_count=temporal_warnings_count,
         characters_by_category=chars_by_category,
         characters_by_status=chars_by_status,
         unassigned_projects=unassigned_projects,

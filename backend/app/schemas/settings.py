@@ -53,6 +53,9 @@ class AppInfoResponse(BaseModel):
     lore_count: int = 0
     relationship_count: int = 0
     bloodline_count: int = 0
+    event_count: int = 0
+    timeline_count: int = 0
+    time_system_count: int = 0
 
 
 class SettingsFullResponse(BaseModel):
@@ -101,7 +104,7 @@ class RestoreResponse(BaseModel):
 
 class ExportDataPayload(BaseModel):
     format: str = "storyverse-export"
-    schema_version: int = 6
+    schema_version: int = 7
     app_version: str
     exported_at: datetime
     universes: list[dict[str, Any]]
@@ -123,6 +126,13 @@ class ExportDataPayload(BaseModel):
     bloodlines: list[dict[str, Any]] = Field(default_factory=list)
     inherited_traits: list[dict[str, Any]] = Field(default_factory=list)
     character_trait_expressions: list[dict[str, Any]] = Field(default_factory=list)
+    time_systems: list[dict[str, Any]] = Field(default_factory=list)
+    time_conversions: list[dict[str, Any]] = Field(default_factory=list)
+    timelines: list[dict[str, Any]] = Field(default_factory=list)
+    events: list[dict[str, Any]] = Field(default_factory=list)
+    event_relationships: list[dict[str, Any]] = Field(default_factory=list)
+    character_experienced_time: list[dict[str, Any]] = Field(default_factory=list)
+    character_knowledge_records: list[dict[str, Any]] = Field(default_factory=list)
     settings: dict[str, Any] | None = None
 
 
@@ -156,5 +166,8 @@ class ImportSummary(BaseModel):
     relationships_imported: int = 0
     bloodlines_imported: int = 0
     traits_imported: int = 0
+    time_systems_imported: int = 0
+    timelines_imported: int = 0
+    events_imported: int = 0
     warnings: list[str] = Field(default_factory=list)
     message: str

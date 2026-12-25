@@ -56,6 +56,20 @@ from app.models.relationship import (
     RelationshipType,
 )
 from app.models.series import Series
+from app.models.timeline import (
+    CharacterExperiencedTime,
+    CharacterKnowledgeRecord,
+    ChronologySource,
+    Event,
+    EventParticipant,
+    EventRelationship,
+    EventTimestamp,
+    TimeConversion,
+    Timeline,
+    TimelineEvent,
+    TimeSystem,
+    TimeUnit,
+)
 from app.models.universe import Universe
 from app.models.world import (
     CharacterCivilization,
@@ -89,7 +103,7 @@ from app.services.settings_service import get_or_create_settings
 from app.utils.time_utils import utc_now
 
 EXPORT_FORMAT = "storyverse-export"
-EXPORT_SCHEMA_VERSION = 6
+EXPORT_SCHEMA_VERSION = 7
 
 
 def export_all_data(db: Session) -> ExportDataPayload:
@@ -481,6 +495,120 @@ def export_all_data(db: Session) -> ExportDataPayload:
         for ex in db.scalars(select(CharacterTraitExpression)).all()
     ]
 
+    # Timeline & Temporal Canon (V0.7)
+    time_systems_export = [
+        {
+            "export_id": ts.id, "universe_export_id": ts.universe_id,
+            "parent_export_id": ts.parent_time_system_id,
+            "scope_entity_type": ts.scope_entity_type, "scope_entity_id": ts.scope_entity_id,
+            "name": ts.name, "description": ts.description, "calendar_name": ts.calendar_name,
+            "calendar_type": ts.calendar_type, "is_complete": ts.is_complete,
+            "year_length_note": ts.year_length_note, "day_length_note": ts.day_length_note,
+            "months": json.loads(ts.months_json or "[]"),
+            "epoch_reference": ts.epoch_reference, "date_format_pattern": ts.date_format_pattern,
+            "canon_status": ts.canon_status, "notes": ts.notes,
+            "units": [
+                {"name": u.name, "plural_name": u.plural_name, "symbol": u.symbol,
+                 "order_index": u.order_index, "units_per_parent": u.units_per_parent,
+                 "parent_unit_name": u.parent_unit_name, "notes": u.notes}
+                for u in db.scalars(select(TimeUnit).where(TimeUnit.time_system_id == ts.id)).all()
+            ],
+        }
+        for ts in db.scalars(select(TimeSystem).order_by(TimeSystem.id.asc())).all()
+    ]
+    time_convs_export = [
+        {
+            "source_export_id": c.source_time_system_id, "target_export_id": c.target_time_system_id,
+            "source_quantity": c.source_quantity, "source_unit": c.source_unit,
+            "target_quantity": c.target_quantity, "target_unit": c.target_unit,
+            "direction_mode": c.direction_mode, "conversion_type": c.conversion_type,
+            "temporal_condition": c.temporal_condition, "location_export_id": c.location_id,
+            "validity_period": c.validity_period, "condition_rules": c.condition_rules,
+            "exceptions": c.exceptions, "is_ambiguous": c.is_ambiguous,
+            "canon_status": c.canon_status, "notes": c.notes,
+        }
+        for c in db.scalars(select(TimeConversion).order_by(TimeConversion.id.asc())).all()
+    ]
+    timelines_export = [
+        {
+            "export_id": tl.id, "universe_export_id": tl.universe_id,
+            "parent_export_id": tl.parent_timeline_id,
+            "primary_time_system_export_id": tl.primary_time_system_id,
+            "branch_origin_event_export_id": tl.branch_origin_event_id,
+            "name": tl.name, "timeline_type": tl.timeline_type, "description": tl.description,
+            "status": tl.status, "branch_origin_note": tl.branch_origin_note,
+            "canon_status": tl.canon_status, "tags": tl.tags, "notes": tl.notes,
+        }
+        for tl in db.scalars(select(Timeline).order_by(Timeline.id.asc())).all()
+    ]
+    events_export = []
+    for ev in db.scalars(select(Event).order_by(Event.id.asc())).all():
+        events_export.append({
+            "export_id": ev.id, "universe_export_id": ev.universe_id,
+            "series_export_id": ev.series_id, "project_export_id": ev.project_id,
+            "part_export_id": ev.part_id, "primary_time_system_export_id": ev.primary_time_system_id,
+            "name": ev.name, "description": ev.description, "category": ev.category,
+            "importance": ev.importance, "status": ev.status, "canon_status": ev.canon_status,
+            "duration_type": ev.duration_type, "duration_note": ev.duration_note,
+            "repetition_rule": ev.repetition_rule, "date_precision": ev.date_precision,
+            "primary_date_label": ev.primary_date_label, "sort_order_num": ev.sort_order_num,
+            "earliest_date_label": ev.earliest_date_label, "latest_date_label": ev.latest_date_label,
+            "estimated_date_label": ev.estimated_date_label, "confidence_level": ev.confidence_level,
+            "uncertainty_notes": ev.uncertainty_notes, "is_temporal_anomaly": ev.is_temporal_anomaly,
+            "tags": ev.tags, "notes": ev.notes,
+            "timeline_export_ids": list(db.scalars(select(TimelineEvent.timeline_id).where(TimelineEvent.event_id == ev.id)).all()),
+            "timestamps": [
+                {"time_system_export_id": t.time_system_id, "clock_role": t.clock_role,
+                 "character_export_id": t.character_id, "location_export_id": t.location_id,
+                 "date_label": t.date_label, "end_date_label": t.end_date_label,
+                 "elapsed_label": t.elapsed_label, "precision": t.precision,
+                 "source_label": t.source_label, "is_disputed": t.is_disputed,
+                 "is_primary_display": t.is_primary_display, "notes": t.notes}
+                for t in db.scalars(select(EventTimestamp).where(EventTimestamp.event_id == ev.id)).all()
+            ],
+            "participants": [
+                {"entity_type": p.entity_type, "entity_id": p.entity_id, "role": p.role,
+                 "custom_role_note": p.custom_role_note, "notes": p.notes}
+                for p in db.scalars(select(EventParticipant).where(EventParticipant.event_id == ev.id)).all()
+            ],
+            "sources": [
+                {"source_type": s.source_type, "source_record_id": s.source_record_id,
+                 "source_label": s.source_label, "proposed_date_label": s.proposed_date_label,
+                 "reliability_note": s.reliability_note, "canon_status": s.canon_status,
+                 "excerpt_notes": s.excerpt_notes}
+                for s in db.scalars(select(ChronologySource).where(ChronologySource.event_id == ev.id)).all()
+            ],
+        })
+    ev_rels_export = [
+        {"source_export_id": r.source_event_id, "target_export_id": r.target_event_id,
+         "relation_type": r.relation_type, "canon_status": r.canon_status, "notes": r.notes}
+        for r in db.scalars(select(EventRelationship)).all()
+    ]
+    exp_time_export = [
+        {"character_export_id": e.character_id, "birth_date_label": e.birth_date_label,
+         "birth_time_system_export_id": e.birth_time_system_id,
+         "chronological_age_label": e.chronological_age_label,
+         "subjective_age_label": e.subjective_age_label,
+         "current_story_age_label": e.current_story_age_label,
+         "time_in_other_dimensions": e.time_in_other_dimensions,
+         "time_in_stasis": e.time_in_stasis, "temporal_anomaly_delta": e.temporal_anomaly_delta,
+         "known_absences": e.known_absences, "is_unknown_age": e.is_unknown_age,
+         "is_estimated": e.is_estimated, "calculation_basis": e.calculation_basis,
+         "author_override_note": e.author_override_note}
+        for e in db.scalars(select(CharacterExperiencedTime)).all()
+    ]
+    knowledge_export = [
+        {"character_export_id": k.character_id, "event_export_id": k.event_id,
+         "information_title": k.information_title, "learned_date_label": k.learned_date_label,
+         "time_system_export_id": k.time_system_id, "how_learned": k.how_learned,
+         "informed_by_character_export_id": k.informed_by_character_id,
+         "informed_by_label": k.informed_by_label, "is_accurate": k.is_accurate,
+         "completeness": k.completeness, "character_belief": k.character_belief,
+         "was_later_corrected": k.was_later_corrected, "correction_note": k.correction_note,
+         "evidence_source": k.evidence_source, "notes": k.notes}
+        for k in db.scalars(select(CharacterKnowledgeRecord)).all()
+    ]
+
     return ExportDataPayload(
         format=EXPORT_FORMAT,
         schema_version=EXPORT_SCHEMA_VERSION,
@@ -505,6 +633,13 @@ def export_all_data(db: Session) -> ExportDataPayload:
         bloodlines=bloodlines_export,
         inherited_traits=traits_export,
         character_trait_expressions=trait_expr_export,
+        time_systems=time_systems_export,
+        time_conversions=time_convs_export,
+        timelines=timelines_export,
+        events=events_export,
+        event_relationships=ev_rels_export,
+        character_experienced_time=exp_time_export,
+        character_knowledge_records=knowledge_export,
         settings={"theme": settings.theme},
     )
 
@@ -1395,6 +1530,192 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
                 notes=ex_item.get("notes", ""), created_at=now, updated_at=now,
             ))
 
+    # 9. Timeline & Temporal Canon (V0.7)
+    ts_imp = tl_imp = ev_imp = 0
+    ts_export_map: dict[Any, TimeSystem] = {}
+    for item in request.payload.get("time_systems", []) or []:
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip():
+            continue
+        exp_id = item.get("export_id", item.get("id"))
+        tu = uni_export_map.get(item.get("universe_export_id"))
+        tuid = tu.id if tu else None
+        raw_name = item["name"].strip()
+        ex_ts = db.scalar(select(TimeSystem).where(TimeSystem.universe_id == tuid, TimeSystem.name.ilike(raw_name)))
+        if ex_ts and request.duplicate_strategy == "skip":
+            if exp_id is not None:
+                ts_export_map[exp_id] = ex_ts
+            continue
+        nts = TimeSystem(
+            universe_id=tuid, scope_entity_type=item.get("scope_entity_type", "Universe"),
+            scope_entity_id=item.get("scope_entity_id"),
+            name=f"{raw_name} (Imported)" if ex_ts else raw_name,
+            description=item.get("description", ""), calendar_name=item.get("calendar_name", ""),
+            calendar_type=item.get("calendar_type", "Standard"), is_complete=bool(item.get("is_complete", False)),
+            year_length_note=item.get("year_length_note", ""), day_length_note=item.get("day_length_note", ""),
+            months_json=json.dumps(item.get("months", []), ensure_ascii=False),
+            epoch_reference=item.get("epoch_reference", ""), date_format_pattern=item.get("date_format_pattern", ""),
+            canon_status=item.get("canon_status", "Confirmed Canon"), notes=item.get("notes", ""),
+            created_at=now, updated_at=now,
+        )
+        db.add(nts)
+        db.flush()
+        if exp_id is not None:
+            ts_export_map[exp_id] = nts
+        for u in item.get("units", []) or []:
+            if isinstance(u, dict) and str(u.get("name", "")).strip():
+                db.add(TimeUnit(
+                    time_system_id=nts.id, name=u["name"].strip(),
+                    plural_name=u.get("plural_name", ""), symbol=u.get("symbol", ""),
+                    order_index=u.get("order_index", 1), units_per_parent=u.get("units_per_parent"),
+                    parent_unit_name=u.get("parent_unit_name", ""), notes=u.get("notes", ""),
+                    created_at=now,
+                ))
+        ts_imp += 1
+
+    for c_item in request.payload.get("time_conversions", []) or []:
+        so = ts_export_map.get(c_item.get("source_export_id"))
+        to = ts_export_map.get(c_item.get("target_export_id"))
+        if so and to:
+            lo = loc_export_map.get(c_item.get("location_export_id"))
+            db.add(TimeConversion(
+                source_time_system_id=so.id, target_time_system_id=to.id,
+                source_quantity=float(c_item.get("source_quantity", 1)), source_unit=c_item.get("source_unit", "hour"),
+                target_quantity=float(c_item.get("target_quantity", 1)), target_unit=c_item.get("target_unit", "hour"),
+                direction_mode=c_item.get("direction_mode", "bidirectional"),
+                conversion_type=c_item.get("conversion_type", "constant"),
+                temporal_condition=c_item.get("temporal_condition", "Normal"),
+                location_id=lo.id if lo else None, validity_period=c_item.get("validity_period", ""),
+                condition_rules=c_item.get("condition_rules", ""), exceptions=c_item.get("exceptions", ""),
+                is_ambiguous=bool(c_item.get("is_ambiguous", False)),
+                canon_status=c_item.get("canon_status", "Confirmed Canon"), notes=c_item.get("notes", ""),
+                created_at=now, updated_at=now,
+            ))
+
+    tl_export_map: dict[Any, Timeline] = {}
+    for item in request.payload.get("timelines", []) or []:
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip():
+            continue
+        exp_id = item.get("export_id", item.get("id"))
+        tu = uni_export_map.get(item.get("universe_export_id"))
+        tuid = tu.id if tu else None
+        raw_name = item["name"].strip()
+        ex_tl = db.scalar(select(Timeline).where(Timeline.universe_id == tuid, Timeline.name.ilike(raw_name)))
+        if ex_tl and request.duplicate_strategy == "skip":
+            if exp_id is not None:
+                tl_export_map[exp_id] = ex_tl
+            continue
+        pts = ts_export_map.get(item.get("primary_time_system_export_id"))
+        ntl = Timeline(
+            universe_id=tuid, primary_time_system_id=pts.id if pts else None,
+            name=f"{raw_name} (Imported)" if ex_tl else raw_name,
+            timeline_type=item.get("timeline_type", "Main"), description=item.get("description", ""),
+            status=item.get("status", "Confirmed"), branch_origin_note=item.get("branch_origin_note", ""),
+            canon_status=item.get("canon_status", "Confirmed Canon"), tags=item.get("tags", ""),
+            notes=item.get("notes", ""), created_at=now, updated_at=now,
+        )
+        db.add(ntl)
+        db.flush()
+        if exp_id is not None:
+            tl_export_map[exp_id] = ntl
+        tl_imp += 1
+
+    ev_export_map: dict[Any, Event] = {}
+    for item in request.payload.get("events", []) or []:
+        if not isinstance(item, dict) or not str(item.get("name", "")).strip():
+            continue
+        exp_id = item.get("export_id", item.get("id"))
+        tu = uni_export_map.get(item.get("universe_export_id"))
+        tuid = tu.id if tu else None
+        raw_name = item["name"].strip()
+        ex_ev = db.scalar(select(Event).where(Event.universe_id == tuid, Event.name.ilike(raw_name)))
+        if ex_ev and request.duplicate_strategy == "skip":
+            if exp_id is not None:
+                ev_export_map[exp_id] = ex_ev
+            continue
+        pts = ts_export_map.get(item.get("primary_time_system_export_id"))
+        nev = Event(
+            universe_id=tuid,
+            series_id=series_export_map[item["series_export_id"]].id if item.get("series_export_id") in series_export_map else None,
+            project_id=proj_export_map[item["project_export_id"]].id if item.get("project_export_id") in proj_export_map else None,
+            part_id=part_export_map[item["part_export_id"]].id if item.get("part_export_id") in part_export_map else None,
+            primary_time_system_id=pts.id if pts else None,
+            name=f"{raw_name} (Imported)" if ex_ev else raw_name,
+            description=item.get("description", ""), category=item.get("category", "Historical"),
+            importance=item.get("importance", "Secondary"), status=item.get("status", "Confirmed"),
+            canon_status=item.get("canon_status", "Unconfirmed"),
+            duration_type=item.get("duration_type", "Instantaneous"),
+            duration_note=item.get("duration_note", ""), repetition_rule=item.get("repetition_rule", ""),
+            date_precision=item.get("date_precision", "Unknown"),
+            primary_date_label=item.get("primary_date_label", ""),
+            sort_order_num=item.get("sort_order_num"),
+            earliest_date_label=item.get("earliest_date_label", ""),
+            latest_date_label=item.get("latest_date_label", ""),
+            estimated_date_label=item.get("estimated_date_label", ""),
+            confidence_level=item.get("confidence_level", "Unknown"),
+            uncertainty_notes=item.get("uncertainty_notes", ""),
+            is_temporal_anomaly=bool(item.get("is_temporal_anomaly", False)),
+            tags=item.get("tags", ""), notes=item.get("notes", ""),
+            created_at=now, updated_at=now,
+        )
+        db.add(nev)
+        db.flush()
+        if exp_id is not None:
+            ev_export_map[exp_id] = nev
+        for t_exp in item.get("timeline_export_ids", []) or []:
+            if t_exp in tl_export_map:
+                db.add(TimelineEvent(timeline_id=tl_export_map[t_exp].id, event_id=nev.id, created_at=now))
+        for t in item.get("timestamps", []) or []:
+            if isinstance(t, dict) and str(t.get("date_label", "")).strip():
+                db.add(EventTimestamp(
+                    event_id=nev.id,
+                    time_system_id=ts_export_map[t["time_system_export_id"]].id if t.get("time_system_export_id") in ts_export_map else None,
+                    clock_role=t.get("clock_role", "Primary Story-World"),
+                    character_id=char_export_map[t["character_export_id"]].id if t.get("character_export_id") in char_export_map else None,
+                    location_id=loc_export_map[t["location_export_id"]].id if t.get("location_export_id") in loc_export_map else None,
+                    date_label=t["date_label"], end_date_label=t.get("end_date_label", ""),
+                    elapsed_label=t.get("elapsed_label", ""), precision=t.get("precision", "Approximate Date"),
+                    source_label=t.get("source_label", ""), is_disputed=bool(t.get("is_disputed", False)),
+                    is_primary_display=bool(t.get("is_primary_display", False)), notes=t.get("notes", ""),
+                    created_at=now,
+                ))
+        for s in item.get("sources", []) or []:
+            if isinstance(s, dict) and str(s.get("source_label", "")).strip():
+                db.add(ChronologySource(
+                    event_id=nev.id, source_type=s.get("source_type", "Manual"),
+                    source_record_id=s.get("source_record_id"), source_label=s["source_label"],
+                    proposed_date_label=s.get("proposed_date_label", ""),
+                    reliability_note=s.get("reliability_note", ""),
+                    canon_status=s.get("canon_status", "Unconfirmed"),
+                    excerpt_notes=s.get("excerpt_notes", ""), created_at=now,
+                ))
+        ev_imp += 1
+
+    for r in request.payload.get("event_relationships", []) or []:
+        se = ev_export_map.get(r.get("source_export_id"))
+        te = ev_export_map.get(r.get("target_export_id"))
+        rt = r.get("relation_type", "Before")
+        if se and te and se.id != te.id and not db.scalar(select(EventRelationship).where(
+            EventRelationship.source_event_id == se.id, EventRelationship.target_event_id == te.id, EventRelationship.relation_type == rt
+        )):
+            db.add(EventRelationship(source_event_id=se.id, target_event_id=te.id, relation_type=rt, canon_status=r.get("canon_status", "Confirmed Canon"), notes=r.get("notes", ""), created_at=now))
+
+    for k in request.payload.get("character_knowledge_records", []) or []:
+        co = char_export_map.get(k.get("character_export_id"))
+        if co and str(k.get("information_title", "")).strip():
+            db.add(CharacterKnowledgeRecord(
+                character_id=co.id,
+                event_id=ev_export_map[k["event_export_id"]].id if k.get("event_export_id") in ev_export_map else None,
+                information_title=k["information_title"], learned_date_label=k.get("learned_date_label", ""),
+                time_system_id=ts_export_map[k["time_system_export_id"]].id if k.get("time_system_export_id") in ts_export_map else None,
+                how_learned=k.get("how_learned", "Unknown"),
+                informed_by_character_id=char_export_map[k["informed_by_character_export_id"]].id if k.get("informed_by_character_export_id") in char_export_map else None,
+                informed_by_label=k.get("informed_by_label", ""), is_accurate=k.get("is_accurate", "Unknown"),
+                completeness=k.get("completeness", "Unknown"), character_belief=k.get("character_belief", ""),
+                was_later_corrected=bool(k.get("was_later_corrected", False)),
+                correction_note=k.get("correction_note", ""), evidence_source=k.get("evidence_source", ""),
+                notes=k.get("notes", ""), created_at=now, updated_at=now,
+            ))
+
     if request.import_theme and imported_theme:
         settings = get_or_create_settings(db)
         settings.theme = imported_theme
@@ -1405,7 +1726,8 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
     message = (
         f"Imported {u_imp} universe(s), {s_imp} series, {p_imp} project(s), {pt_imp} part(s), "
         f"{c_imp} character(s), {locs_imp} location(s), {civs_imp} civilization(s), {sp_imp} species, "
-        f"{lore_imp} lore entry(ies), {rels_imp} relationship(s), {bls_imp} bloodline(s), and {traits_imp} trait(s)."
+        f"{lore_imp} lore entry(ies), {rels_imp} relationship(s), {bls_imp} bloodline(s), {traits_imp} trait(s), "
+        f"{ts_imp} time system(s), {tl_imp} timeline(s), and {ev_imp} event(s)."
     )
     return ImportSummary(
         schema_version_detected=schema_version,
@@ -1417,6 +1739,7 @@ def import_data(db: Session, request: ImportRequest) -> ImportSummary:
         locations_imported=locs_imp, civilizations_imported=civs_imp, species_imported=sp_imp,
         lore_imported=lore_imp,
         relationships_imported=rels_imp, bloodlines_imported=bls_imp, traits_imported=traits_imp,
+        time_systems_imported=ts_imp, timelines_imported=tl_imp, events_imported=ev_imp,
         warnings=warnings,
         message=message,
     )

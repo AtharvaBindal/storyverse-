@@ -117,7 +117,7 @@ export async function renderDashboardView(container) {
         <div>
           <div class="hero-card__eyebrow">
             ${icon("sparkles")}
-            <span>Storyverse &middot; V0.6 Relationships &amp; Bloodlines</span>
+            <span>Storyverse &middot; V0.7 Timeline &amp; Temporal Canon</span>
           </div>
           <h2 class="hero-card__title">Architect Worlds &amp; Living Characters</h2>
           <p class="hero-card__desc">
@@ -328,6 +328,28 @@ export async function renderDashboardView(container) {
         }
       </section>
 
+      <!-- Timeline & Temporal Canon Snapshot -->
+      <section class="panel panel__body--padded">
+        <div class="section-bar" style="margin-bottom:14px;">
+          <div>
+            <h3 class="panel__title">Timeline &amp; Temporal Canon</h3>
+            <p class="panel__subtitle">Real counts for time systems, timelines, events, knowledge records, and continuity warnings</p>
+          </div>
+          <div class="action-row">
+            <button type="button" class="btn btn--secondary btn--sm" data-nav-tl="main">${icon("clock")} <span>Open Timeline</span></button>
+            <button type="button" class="btn btn--ghost btn--sm" data-nav-tl="warnings">${icon("alert")} <span>Warnings (${stats.temporal_warnings_count ?? 0})</span></button>
+          </div>
+        </div>
+        <div class="metric-chips" style="gap:10px;">
+          <span class="badge badge--series">Time Systems: ${stats.total_time_systems ?? 0}</span>
+          <span class="badge badge--novel">Timelines: ${stats.total_timelines ?? 0}</span>
+          <span class="badge badge--novel">Events: ${stats.total_events ?? 0}</span>
+          <span class="badge tl-prec-disputed">Disputed Events: ${stats.disputed_events ?? 0}</span>
+          <span class="badge loc-type-pill">Knowledge Records: ${stats.total_knowledge_records ?? 0}</span>
+          <span class="badge ${stats.temporal_warnings_count ? "tl-prec-disputed" : "rel-status-active"}">Warnings: ${stats.temporal_warnings_count ?? 0}</span>
+        </div>
+      </section>
+
       <!-- Recent Activity & Recently Accessed -->
       <section class="dashboard-grid">
         <article class="panel">
@@ -388,6 +410,9 @@ export async function renderDashboardView(container) {
   });
   container.querySelectorAll("[data-open-bl]").forEach((row) => {
     row.addEventListener("click", () => navigate("relationships", { bloodlineId: Number(row.dataset.openBl), relId: null }));
+  });
+  container.querySelectorAll("[data-nav-tl]").forEach((b) => {
+    b.addEventListener("click", () => navigate("timeline", { timelineTab: b.dataset.navTl, eventId: null }));
   });
   container.querySelector('[data-action="search-all"]')?.addEventListener("click", () => {
     navigate("universes", { tab: "search", resetHierarchy: true });

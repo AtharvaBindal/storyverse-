@@ -72,6 +72,14 @@ This document records the core technical decisions made for Storyverse V0.1 so f
 - Inherited traits are **never auto-assigned** to descendants; `character_trait_expressions` records explicit per-character states (*Expressed/Dormant/Suppressed/Altered/Awakened/Absent/Unknown*).
 - Export upgraded to `schema_version: 6` while maintaining full import compatibility for V0.1–V0.5 JSON exports.
 
+## 12. V0.7 Timeline & Temporal Canon (`0007_v07_timeline_temporal_canon`)
+- Added 12 normalized tables (`time_systems`, `time_units`, `time_conversions`, `timelines`, `events`, `timeline_events`, `event_timestamps`, `event_participants`, `event_relationships`, `chronology_sources`, `character_experienced_time`, `character_knowledge_records`).
+- Zero Earth-time hardcoding; incomplete calendar definitions and approximate/disputed/mythological/relative dates are first-class.
+- Bidirectional conversion calculator (`POST /api/time-conversions/calculate`) preserves both clock labels, inverts sign on reversed time flow, refuses numeric fabrication during Temporal Stasis, and surfaces ambiguity/condition warnings.
+- Deterministic continuity warning engine (`GET /api/temporal-warnings`) flags circular event ordering, disputed timestamps, conflicting source dates, missing clocks, ambiguous conversions, and uncorrected false beliefs without ever rewriting canon.
+- Knowledge boundary guarantee: creating an event NEVER auto-creates a `character_knowledge_records` row.
+- Export upgraded to `schema_version: 7` while preserving full import compatibility for V0.1–V0.6 JSON exports.
+
 
 
 

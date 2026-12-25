@@ -195,7 +195,7 @@ def test_v06_relationships_family_bloodlines_and_transfer(client):
 
     # 9. Export & Import JSON (schema_version 6)
     exported = client.get("/api/data/export").json()
-    assert exported["schema_version"] == 6
+    assert exported["schema_version"] >= 6
     assert len(exported["character_relationships"]) >= 6
     assert len(exported["bloodlines"]) == 1
     assert len(exported["inherited_traits"]) == 1
