@@ -1,0 +1,239 @@
+"""Central configuration for Storyverse.
+
+All paths are resolved relative to the project root so the application runs
+cleanly regardless of the current working directory. Environment variables
+allow tests to run against isolated temporary directories without touching
+user data.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+APP_NAME = "Storyverse"
+APP_VERSION = "0.5.0"
+APP_EDITION = "V0.5 — Lore Database & Canon Management"
+
+SERVER_HOST = os.environ.get("STORYVERSE_HOST", "127.0.0.1")
+SERVER_PORT = int(os.environ.get("STORYVERSE_PORT", "8765"))
+
+# Project root: .../storyverse
+BASE_DIR = Path(__file__).resolve().parents[2]
+BACKEND_DIR = BASE_DIR / "backend"
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+DATA_DIR = Path(os.environ.get("STORYVERSE_DATA_DIR", str(BASE_DIR / "data"))).resolve()
+UPLOAD_DIR = Path(os.environ.get("STORYVERSE_UPLOAD_DIR", str(DATA_DIR / "uploads"))).resolve()
+BACKUP_DIR = Path(os.environ.get("STORYVERSE_BACKUP_DIR", str(BASE_DIR / "backups"))).resolve()
+DB_PATH = Path(os.environ.get("STORYVERSE_DB_PATH", str(DATA_DIR / "storyverse.db"))).resolve()
+
+ALEMBIC_INI_PATH = BACKEND_DIR / "alembic.ini"
+
+SUPPORTED_THEMES = ("cosmic", "nebula", "eclipse")
+DEFAULT_THEME = "cosmic"
+
+SUPPORTED_PROJECT_TYPES = (
+    "Novel",
+    "Book",
+    "Series",
+    "Short Story",
+    "Worldbuilding",
+    "Other",
+)
+
+SUPPORTED_SERIES_STATUSES = (
+    "Planning",
+    "In Progress",
+    "On Hold",
+    "Completed",
+)
+
+SUPPORTED_PROJECT_STATUSES = (
+    "Planning",
+    "Outlining",
+    "Writing",
+    "Editing",
+    "Completed",
+    "On Hold",
+)
+
+SUPPORTED_PART_STATUSES = (
+    "Planning",
+    "Outlining",
+    "Writing",
+    "Completed",
+    "On Hold",
+)
+
+CHARACTER_CATEGORIES = (
+    "Protagonist",
+    "Antagonist",
+    "Supporting",
+    "Minor",
+    "Historical",
+    "Other",
+)
+
+CHARACTER_STATUSES = (
+    "Alive",
+    "Deceased",
+    "Missing",
+    "Unknown",
+    "Dormant",
+    "Transcended",
+    "Other",
+)
+
+CHARACTER_IMPORTANCE_LEVELS = (
+    "Primary",
+    "Secondary",
+    "Supporting",
+    "Minor",
+    "Background",
+)
+
+CANON_STATUSES = (
+    "Confirmed",
+    "Uncertain",
+    "Speculative",
+    "Retconned",
+)
+
+SKILL_CATEGORIES = (
+    "Combat",
+    "Intelligence",
+    "Leadership",
+    "Technology",
+    "Strategy",
+    "Survival",
+    "Diplomacy",
+    "Custom",
+)
+
+DEVELOPMENT_ENTRY_TYPES = (
+    "Milestone",
+    "Personality Change",
+    "Ability Acquired",
+    "Ability Lost",
+    "Physical Transformation",
+    "Major Injury",
+    "Revelation",
+    "Belief Change",
+    "Goal Change",
+    "Life Event",
+    "Affiliation Change",
+    "Status Change",
+)
+
+PRESET_LOCATION_TYPES: list[tuple[str, str]] = [
+    # Cosmological
+    ("Cosmology", "Cosmological"),
+    ("Universe", "Cosmological"),
+    ("Dimension", "Cosmological"),
+    ("Realm", "Cosmological"),
+    ("Plane", "Cosmological"),
+    ("Pocket Dimension", "Cosmological"),
+    ("Alternate Reality", "Cosmological"),
+    # Astronomical
+    ("Galaxy", "Astronomical"),
+    ("Star System", "Astronomical"),
+    ("Star", "Astronomical"),
+    ("Planet", "Astronomical"),
+    ("Moon", "Astronomical"),
+    ("Asteroid", "Astronomical"),
+    ("Space Station", "Astronomical"),
+    ("Nebula", "Astronomical"),
+    # Geographical
+    ("Continent", "Geographical"),
+    ("Country", "Geographical"),
+    ("Region", "Geographical"),
+    ("Island", "Geographical"),
+    ("Ocean", "Geographical"),
+    ("Mountain Range", "Geographical"),
+    ("Forest", "Geographical"),
+    ("Desert", "Geographical"),
+    ("City", "Geographical"),
+    ("Village", "Geographical"),
+    ("Settlement", "Geographical"),
+    # Artificial
+    ("Facility", "Artificial"),
+    ("Laboratory", "Artificial"),
+    ("Research Station", "Artificial"),
+    ("Fortress", "Artificial"),
+    ("Palace", "Artificial"),
+    ("Military Base", "Artificial"),
+    ("Artificial World", "Artificial"),
+    ("Dungeon", "Artificial"),
+]
+
+CIVILIZATION_STATUSES = ("Active", "Declining", "Fallen", "Extinct", "Dormant", "Unknown", "Other")
+SPECIES_STATUSES = ("Existing", "Extinct", "Endangered", "Dormant", "Unknown", "Artificially Created", "Other")
+CHAR_LOCATION_RELATIONS = (
+    "Birthplace",
+    "Homeworld",
+    "Current Location",
+    "Previous Location",
+    "Important Location",
+    "Controlled Location",
+    "Historical Association",
+)
+
+LORE_CANON_STATUSES = (
+    "Confirmed Canon",
+    "Provisional Canon",
+    "Unconfirmed",
+    "Rumour",
+    "Theory",
+    "Disputed",
+    "Deprecated",
+    "Non-Canon",
+)
+
+LORE_RELATION_TYPES = (
+    "Related To",
+    "Derived From",
+    "Created By",
+    "Uses",
+    "Requires",
+    "Counters",
+    "Enhances",
+    "Controls",
+    "Contains",
+    "Part Of",
+    "Originates From",
+    "Replaced By",
+    "Conflicts With",
+)
+
+PRESET_LORE_CATEGORIES: list[tuple[str, str]] = [
+    ("Power System", "Sources, activation, costs, risks, and limitations of powers."),
+    ("Technology", "Biological, mechanical, dimensional, temporal, or energy technologies."),
+    ("Artifact", "Relics, ancient objects, and full ownership/location history."),
+    ("Weapon", "Weapons and specialized equipment linked to owners and factions."),
+    ("Faction", "Organizations, empires, orders, ideologies, allies, and rivals."),
+    ("Universal Law", "Scoped physical, dimensional, temporal, magical, or causality rules."),
+    ("Energy & Resource", "Fictional energy types, storage, conversion, and compatibility."),
+]
+
+MAX_COVER_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB
+ALLOWED_IMAGE_EXTENSIONS = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
+
+
+def ensure_directories() -> None:
+    """Create required runtime directories if they do not exist."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
+
+
+def get_database_url(db_path: Path | None = None) -> str:
+    """Build a SQLAlchemy SQLite URL using forward slashes for Windows safety."""
+    target = (db_path or DB_PATH).resolve()
+    return f"sqlite:///{target.as_posix()}"

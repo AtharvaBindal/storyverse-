@@ -1,0 +1,518 @@
+/**
+ * Storyverse REST API client (V0.2).
+ */
+
+async function request(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  let body = options.body;
+
+  if (body && !(body instanceof FormData) && typeof body !== "string") {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(body);
+  }
+
+  let response;
+  try {
+    response = await fetch(url, { ...options, headers, body });
+  } catch {
+    throw new Error(
+      "Could not reach the local Storyverse server. Make sure it is running."
+    );
+  }
+
+  if (response.status === 204) return null;
+
+  const contentType = response.headers.get("content-type") || "";
+  const isJson = contentType.includes("application/json");
+  const data = isJson ? await response.json() : await response.text();
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status}).`;
+    if (isJson && data) {
+      if (typeof data.detail === "string") {
+        message = data.detail;
+      } else if (Array.isArray(data.detail) && data.detail.length > 0) {
+        message = data.detail.map((item) => item.msg || JSON.stringify(item)).join(" ");
+      }
+    } else if (typeof data === "string" && data.trim()) {
+      message = data.trim();
+    }
+    const err = new Error(message);
+    err.status = response.status;
+    throw err;
+  }
+  return data;
+}
+
+function buildQuery(obj) {
+  const params = new URLSearchParams();
+  Object.entries(obj).forEach(([k, v]) => {
+    if (v !== null && v !== undefined && String(v).trim() !== "" && v !== false) {
+      params.set(k, String(v).trim());
+    }
+  });
+  const qs = params.toString();
+  return qs ? `?${qs}` : "";
+}
+
+export const api = {
+  // Dashboard
+  getDashboard() {
+    return request("/api/dashboard");
+  },
+
+  // Unified Search
+  search({ q = "", universeId = "", seriesId = "", entityType = "", projectType = "", status = "", sort = "updated_desc", limit = 100 } = {}) {
+    return request(
+      `/api/search${buildQuery({
+        q,
+        universe_id: universeId,
+        series_id: seriesId,
+        entity_type: entityType,
+        project_type: projectType,
+        status,
+        sort,
+        limit,
+      })}`
+    );
+  },
+
+  // Universes
+  listUniverses({ search = "", sort = "updated_desc", limit = null, offset = 0 } = {}) {
+    return request(`/api/universes${buildQuery({ search, sort, limit, offset })}`);
+  },
+  getUniverse(id, { touch = false } = {}) {
+    return request(`/api/universes/${id}${buildQuery({ touch })}`);
+  },
+  getUniverseTree(id) {
+    return request(`/api/universes/${id}/tree`);
+  },
+  createUniverse(payload) {
+    return request("/api/universes", { method: "POST", body: payload });
+  },
+  updateUniverse(id, payload) {
+    return request(`/api/universes/${id}`, { method: "PATCH", body: payload });
+  },
+  uploadUniverseCover(id, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(`/api/universes/${id}/cover`, { method: "POST", body: fd });
+  },
+  removeUniverseCover(id) {
+    return request(`/api/universes/${id}/cover`, { method: "DELETE" });
+  },
+  deleteUniverse(id, payload) {
+    return request(`/api/universes/${id}`, { method: "DELETE", body: payload });
+  },
+
+  // Series
+  listSeries({ universeId = null, status = "", search = "", sort = "order_asc", limit = null, offset = 0 } = {}) {
+    return request(`/api/series${buildQuery({ universe_id: universeId, status, search, sort, limit, offset })}`);
+  },
+  getSeries(id, { touch = false } = {}) {
+    return request(`/api/series/${id}${buildQuery({ touch })}`);
+  },
+  createSeries(payload) {
+    return request("/api/series", { method: "POST", body: payload });
+  },
+  updateSeries(id, payload) {
+    return request(`/api/series/${id}`, { method: "PATCH", body: payload });
+  },
+  uploadSeriesCover(id, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(`/api/series/${id}/cover`, { method: "POST", body: fd });
+  },
+  removeSeriesCover(id) {
+    return request(`/api/series/${id}/cover`, { method: "DELETE" });
+  },
+  attachBookToSeries(seriesId, projectId, bookNumber = null) {
+    return request(`/api/series/${seriesId}/books/attach`, {
+      method: "POST",
+      body: { project_id: projectId, book_number: bookNumber },
+    });
+  },
+  reorderSeriesBooks(seriesId, projectIds) {
+    return request(`/api/series/${seriesId}/books/reorder`, {
+      method: "POST",
+      body: { project_ids: projectIds },
+    });
+  },
+  deleteSeries(id, payload) {
+    return request(`/api/series/${id}`, { method: "DELETE", body: payload });
+  },
+
+  // Projects / Books
+  listProjects({
+    universeId = null,
+    unassignedOnly = false,
+    seriesId = null,
+    standaloneOnly = false,
+    projectType = "",
+    status = "",
+    search = "",
+    sort = "updated_desc",
+    limit = null,
+    offset = 0,
+  } = {}) {
+    return request(
+      `/api/projects${buildQuery({
+        universe_id: unassignedOnly ? null : universeId,
+        unassigned_only: unassignedOnly ? "true" : "",
+        series_id: standaloneOnly ? null : seriesId,
+        standalone_only: standaloneOnly ? "true" : "",
+        project_type: projectType,
+        status,
+        search,
+        sort,
+        limit,
+        offset,
+      })}`
+    );
+  },
+  getProject(id, { touch = false } = {}) {
+    return request(`/api/projects/${id}${buildQuery({ touch })}`);
+  },
+  createProject(payload) {
+    return request("/api/projects", { method: "POST", body: payload });
+  },
+  updateProject(id, payload) {
+    return request(`/api/projects/${id}`, { method: "PATCH", body: payload });
+  },
+  uploadProjectCover(id, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(`/api/projects/${id}/cover`, { method: "POST", body: fd });
+  },
+  removeProjectCover(id) {
+    return request(`/api/projects/${id}/cover`, { method: "DELETE" });
+  },
+  deleteProject(id) {
+    return request(`/api/projects/${id}`, { method: "DELETE" });
+  },
+
+  // Parts
+  listParts({ projectId = null, status = "", search = "", sort = "order_asc", limit = null, offset = 0 } = {}) {
+    return request(`/api/parts${buildQuery({ project_id: projectId, status, search, sort, limit, offset })}`);
+  },
+  createPart(payload) {
+    return request("/api/parts", { method: "POST", body: payload });
+  },
+  updatePart(id, payload) {
+    return request(`/api/parts/${id}`, { method: "PATCH", body: payload });
+  },
+  reorderParts(projectId, partIds) {
+    return request(`/api/projects/${projectId}/parts/reorder`, {
+      method: "POST",
+      body: { part_ids: partIds },
+    });
+  },
+  deletePart(id) {
+    return request(`/api/parts/${id}`, { method: "DELETE" });
+  },
+
+  // Settings & System
+  getSettings() {
+    return request("/api/settings");
+  },
+  updateSettings(payload) {
+    return request("/api/settings", { method: "PATCH", body: payload });
+  },
+  listBackups() {
+    return request("/api/backups");
+  },
+  createBackup(customDirectory = null) {
+    return request("/api/backups", {
+      method: "POST",
+      body: { custom_directory: customDirectory || null },
+    });
+  },
+  restoreBackup(filename, confirm = true) {
+    return request("/api/backups/restore", {
+      method: "POST",
+      body: { filename, confirm },
+    });
+  },
+  restoreUploadedBackup(file, confirm = true) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("confirm", confirm ? "true" : "false");
+    return request("/api/backups/restore-upload", { method: "POST", body: fd });
+  },
+  importData(payload, duplicateStrategy = "skip", importTheme = false) {
+    return request("/api/data/import", {
+      method: "POST",
+      body: {
+        payload,
+        duplicate_strategy: duplicateStrategy,
+        import_theme: importTheme,
+      },
+    });
+  },
+  shutdownServer() {
+    return request("/api/system/shutdown", { method: "POST" });
+  },
+
+  // Character Studio (V0.3)
+  listCharacters({
+    search = "",
+    universeId = "",
+    category = "",
+    status = "",
+    species = "",
+    importance = "",
+    seriesId = "",
+    projectId = "",
+    sort = "updated_desc",
+    limit = 40,
+    offset = 0,
+  } = {}) {
+    return request(
+      `/api/characters${buildQuery({
+        search,
+        universe_id: universeId,
+        category,
+        status,
+        species,
+        importance,
+        series_id: seriesId,
+        project_id: projectId,
+        sort,
+        limit,
+        offset,
+      })}`
+    );
+  },
+  getCharacter(id, { touch = false } = {}) {
+    return request(`/api/characters/${id}${buildQuery({ touch })}`);
+  },
+  createCharacter(payload) {
+    return request("/api/characters", { method: "POST", body: payload });
+  },
+  updateCharacter(id, payload) {
+    return request(`/api/characters/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteCharacter(id) {
+    return request(`/api/characters/${id}`, { method: "DELETE" });
+  },
+  uploadCharacterImage(id, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(`/api/characters/${id}/image`, { method: "POST", body: fd });
+  },
+  removeCharacterImage(id) {
+    return request(`/api/characters/${id}/image`, { method: "DELETE" });
+  },
+  saveCharacterSection(id, section, payload) {
+    return request(`/api/characters/${id}/${section}`, { method: "PUT", body: payload });
+  },
+  addCharacterAlias(id, payload) {
+    return request(`/api/characters/${id}/aliases`, { method: "POST", body: payload });
+  },
+  deleteCharacterAlias(id, aliasId) {
+    return request(`/api/characters/${id}/aliases/${aliasId}`, { method: "DELETE" });
+  },
+  addCharacterAbility(id, payload) {
+    return request(`/api/characters/${id}/abilities`, { method: "POST", body: payload });
+  },
+  updateCharacterAbility(id, abilityId, payload) {
+    return request(`/api/characters/${id}/abilities/${abilityId}`, { method: "PATCH", body: payload });
+  },
+  deleteCharacterAbility(id, abilityId) {
+    return request(`/api/characters/${id}/abilities/${abilityId}`, { method: "DELETE" });
+  },
+  addCharacterSkill(id, payload) {
+    return request(`/api/characters/${id}/skills`, { method: "POST", body: payload });
+  },
+  deleteCharacterSkill(id, skillId) {
+    return request(`/api/characters/${id}/skills/${skillId}`, { method: "DELETE" });
+  },
+  addDialogueSample(id, payload) {
+    return request(`/api/characters/${id}/dialogue-samples`, { method: "POST", body: payload });
+  },
+  deleteDialogueSample(id, sampleId) {
+    return request(`/api/characters/${id}/dialogue-samples/${sampleId}`, { method: "DELETE" });
+  },
+  addDevelopment(id, payload) {
+    return request(`/api/characters/${id}/development`, { method: "POST", body: payload });
+  },
+  deleteDevelopment(id, devId) {
+    return request(`/api/characters/${id}/development/${devId}`, { method: "DELETE" });
+  },
+  addCharacterAssociation(id, payload) {
+    return request(`/api/characters/${id}/associations`, { method: "POST", body: payload });
+  },
+  deleteCharacterAssociation(id, assocId) {
+    return request(`/api/characters/${id}/associations/${assocId}`, { method: "DELETE" });
+  },
+
+  // World Builder (V0.4)
+  listLocationTypes() {
+    return request("/api/location-types");
+  },
+  createLocationType(payload) {
+    return request("/api/location-types", { method: "POST", body: payload });
+  },
+  listLocations({ universeId = "", parentLocationId = "", locationType = "", search = "", sort = "updated_desc", limit = 200, offset = 0 } = {}) {
+    return request(`/api/locations${buildQuery({ universe_id: universeId, parent_location_id: parentLocationId, location_type: locationType, search, sort, limit, offset })}`);
+  },
+  getLocationsTree(universeId = "") {
+    return request(`/api/locations/tree${buildQuery({ universe_id: universeId })}`);
+  },
+  getLocation(id, { touch = false } = {}) {
+    return request(`/api/locations/${id}${buildQuery({ touch })}`);
+  },
+  createLocation(payload) {
+    return request("/api/locations", { method: "POST", body: payload });
+  },
+  updateLocation(id, payload) {
+    return request(`/api/locations/${id}`, { method: "PATCH", body: payload });
+  },
+  reorderLocations(locationIds) {
+    return request("/api/locations/reorder", { method: "POST", body: { location_ids: locationIds } });
+  },
+  deleteLocation(id, payload) {
+    return request(`/api/locations/${id}`, { method: "DELETE", body: payload });
+  },
+  uploadLocationCover(id, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    return request(`/api/locations/${id}/cover`, { method: "POST", body: fd });
+  },
+  savePlanetDetails(id, payload) {
+    return request(`/api/locations/${id}/planet-details`, { method: "PUT", body: payload });
+  },
+  uploadMapAsset(locationId, title, mapType, notes, file) {
+    const fd = new FormData();
+    fd.append("title", title);
+    fd.append("map_type", mapType);
+    fd.append("notes", notes);
+    fd.append("file", file);
+    return request(`/api/locations/${locationId}/maps`, { method: "POST", body: fd });
+  },
+  deleteMapAsset(mapId) {
+    return request(`/api/maps/${mapId}`, { method: "DELETE" });
+  },
+  addMapMarker(mapId, payload) {
+    return request(`/api/maps/${mapId}/markers`, { method: "POST", body: payload });
+  },
+  deleteMapMarker(markerId) {
+    return request(`/api/map-markers/${markerId}`, { method: "DELETE" });
+  },
+  listCivilizations({ universeId = "", locationId = "", status = "", technologyLevel = "", search = "", sort = "updated_desc" } = {}) {
+    return request(`/api/civilizations${buildQuery({ universe_id: universeId, location_id: locationId, status, technology_level: technologyLevel, search, sort })}`);
+  },
+  getCivilization(id) {
+    return request(`/api/civilizations/${id}`);
+  },
+  createCivilization(payload) {
+    return request("/api/civilizations", { method: "POST", body: payload });
+  },
+  updateCivilization(id, payload) {
+    return request(`/api/civilizations/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteCivilization(id) {
+    return request(`/api/civilizations/${id}`, { method: "DELETE" });
+  },
+  listSpecies({ universeId = "", locationId = "", classification = "", status = "", search = "", sort = "updated_desc" } = {}) {
+    return request(`/api/species${buildQuery({ universe_id: universeId, location_id: locationId, classification, status, search, sort })}`);
+  },
+  getSpecies(id) {
+    return request(`/api/species/${id}`);
+  },
+  createSpecies(payload) {
+    return request("/api/species", { method: "POST", body: payload });
+  },
+  updateSpecies(id, payload) {
+    return request(`/api/species/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteSpecies(id) {
+    return request(`/api/species/${id}`, { method: "DELETE" });
+  },
+  linkLocationCiv(payload) {
+    return request("/api/world-links/location-civilization", { method: "POST", body: payload });
+  },
+  unlinkLocationCiv(linkId) {
+    return request(`/api/world-links/location-civilization/${linkId}`, { method: "DELETE" });
+  },
+  linkLocationSpecies(payload) {
+    return request("/api/world-links/location-species", { method: "POST", body: payload });
+  },
+  unlinkLocationSpecies(linkId) {
+    return request(`/api/world-links/location-species/${linkId}`, { method: "DELETE" });
+  },
+  linkCharacterLocation(payload) {
+    return request("/api/world-links/character-location", { method: "POST", body: payload });
+  },
+  unlinkCharacterLocation(linkId) {
+    return request(`/api/world-links/character-location/${linkId}`, { method: "DELETE" });
+  },
+  linkCharacterSpecies(payload) {
+    return request("/api/world-links/character-species", { method: "POST", body: payload });
+  },
+  unlinkCharacterSpecies(linkId) {
+    return request(`/api/world-links/character-species/${linkId}`, { method: "DELETE" });
+  },
+  linkCharacterCiv(payload) {
+    return request("/api/world-links/character-civilization", { method: "POST", body: payload });
+  },
+  unlinkCharacterCiv(linkId) {
+    return request(`/api/world-links/character-civilization/${linkId}`, { method: "DELETE" });
+  },
+  searchWorlds({ q = "", universeId = "", entityType = "" } = {}) {
+    return request(`/api/world-search${buildQuery({ q, universe_id: universeId, entity_type: entityType })}`);
+  },
+
+  // Lore Database & Canon Management (V0.5)
+  listLoreCategories() {
+    return request("/api/lore-categories");
+  },
+  createLoreCategory(payload) {
+    return request("/api/lore-categories", { method: "POST", body: payload });
+  },
+  listLore({ search = "", category = "", universeId = "", canonStatus = "", sort = "updated_desc", limit = 100, offset = 0 } = {}) {
+    return request(`/api/lore${buildQuery({ search, category, universe_id: universeId, canon_status: canonStatus, sort, limit, offset })}`);
+  },
+  getLore(id) {
+    return request(`/api/lore/${id}`);
+  },
+  createLore(payload) {
+    return request("/api/lore", { method: "POST", body: payload });
+  },
+  updateLore(id, payload) {
+    return request(`/api/lore/${id}`, { method: "PATCH", body: payload });
+  },
+  deleteLore(id) {
+    return request(`/api/lore/${id}`, { method: "DELETE" });
+  },
+  listLoreVersions(id) {
+    return request(`/api/lore/${id}/versions`);
+  },
+  restoreLoreVersion(id, versionId) {
+    return request(`/api/lore/${id}/versions/${versionId}/restore`, { method: "POST" });
+  },
+  addLoreRelationship(id, payload) {
+    return request(`/api/lore/${id}/relationships`, { method: "POST", body: payload });
+  },
+  deleteLoreRelationship(relId) {
+    return request(`/api/lore-relationships/${relId}`, { method: "DELETE" });
+  },
+  addLoreReference(id, payload) {
+    return request(`/api/lore/${id}/references`, { method: "POST", body: payload });
+  },
+  deleteLoreReference(refId) {
+    return request(`/api/lore-references/${refId}`, { method: "DELETE" });
+  },
+  addLoreAssociation(id, payload) {
+    return request(`/api/lore/${id}/associations`, { method: "POST", body: payload });
+  },
+  deleteLoreAssociation(assocId) {
+    return request(`/api/lore-associations/${assocId}`, { method: "DELETE" });
+  },
+  addArtifactHistory(id, payload) {
+    return request(`/api/lore/${id}/artifact-history`, { method: "POST", body: payload });
+  },
+  deleteArtifactHistory(eventId) {
+    return request(`/api/artifact-history/${eventId}`, { method: "DELETE" });
+  },
+};

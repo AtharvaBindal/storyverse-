@@ -1,0 +1,78 @@
+/**
+ * Shared client state for Storyverse V0.2 hierarchy navigation.
+ */
+
+export const state = {
+  currentRoute: "dashboard",
+  theme: "cosmic",
+  universesView: {
+    tab: "universes", // "universes" | "projects" | "search"
+    selectedUniverseId: null,
+    selectedSeriesId: null,
+    selectedProjectId: null,
+    universeDetailTab: "overview", // "overview" | "series" | "projects" | "tree"
+    universeSearch: "",
+    universeSort: "updated_desc",
+    projectSearch: "",
+    projectSort: "updated_desc",
+    projectTypeFilter: "",
+    projectStatusFilter: "",
+    projectScopeFilter: "", // "" | "books" | "standalone"
+    projectUniverseFilter: "", // "" | "unassigned" | universe id
+    globalSearch: {
+      q: "",
+      universeId: "",
+      seriesId: "",
+      entityType: "",
+      projectType: "",
+      status: "",
+      sort: "updated_desc",
+    },
+  },
+  charactersView: {
+    selectedCharacterId: null,
+    activeTab: "overview",
+    layout: "grid", // "grid" | "list"
+    search: "",
+    universeId: "",
+    category: "",
+    status: "",
+    species: "",
+    importance: "",
+    seriesId: "",
+    projectId: "",
+    sort: "updated_desc",
+    page: 0,
+    pageSize: 24,
+  },
+  worldsView: {
+    tab: "locations", // "locations" | "tree" | "civilizations" | "species" | "search"
+    selectedLocationId: null,
+    selectedCivId: null,
+    selectedSpeciesId: null,
+    universeId: "",
+    locationType: "",
+    search: "",
+    sort: "updated_desc",
+    civStatus: "",
+    speciesStatus: "",
+    worldSearchEntity: "",
+  },
+  loreView: {
+    selectedLoreId: null,
+    layout: "grid", // "grid" | "list"
+    search: "",
+    category: "",
+    universeId: "",
+    canonStatus: "",
+    sort: "updated_desc",
+  },
+};
+
+export function applyTheme(themeName) {
+  const valid = ["cosmic", "nebula", "eclipse"].includes(themeName)
+    ? themeName
+    : "cosmic";
+  state.theme = valid;
+  document.documentElement.setAttribute("data-theme", valid);
+}

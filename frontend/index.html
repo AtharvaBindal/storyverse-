@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Storyverse — Cosmic Worldbuilding Platform</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/layout.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/views.css" />
+</head>
+<body>
+  <!-- Subtle ambient cosmic backdrop (CSS + lightweight offline canvas stars) -->
+  <div class="cosmic-backdrop" aria-hidden="true">
+    <div class="nebula-orb nebula-orb--primary"></div>
+    <div class="nebula-orb nebula-orb--secondary"></div>
+    <div class="nebula-orb nebula-orb--accent"></div>
+    <canvas id="starfield-canvas" class="starfield-canvas"></canvas>
+  </div>
+
+  <div class="app-shell">
+    <!-- Mobile sidebar backdrop -->
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="sidebar__brand">
+        <a href="#dashboard" class="brand-mark" data-route="dashboard">
+          <div class="brand-mark__logo">
+            <img src="/assets/favicon.svg" alt="" width="34" height="34" />
+          </div>
+          <div class="brand-mark__text">
+            <span class="brand-mark__title">Storyverse</span>
+            <span class="brand-mark__edition">V0.5 Lore Database</span>
+          </div>
+        </a>
+        <button class="icon-btn sidebar__close" id="sidebar-close" type="button" aria-label="Close navigation">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+
+      <nav class="sidebar__nav">
+        <div class="nav-group">
+          <div class="nav-group__label">Command Deck</div>
+          <a href="#dashboard" class="nav-item" data-route="dashboard">
+            <span class="nav-item__icon" data-icon="dashboard"></span>
+            <span class="nav-item__label">Dashboard</span>
+          </a>
+          <a href="#universes" class="nav-item" data-route="universes">
+            <span class="nav-item__icon" data-icon="orbit"></span>
+            <span class="nav-item__label">My Universes</span>
+          </a>
+          <a href="#characters" class="nav-item" data-route="characters">
+            <span class="nav-item__icon" data-icon="users"></span>
+            <span class="nav-item__label">Characters</span>
+          </a>
+          <a href="#worlds" class="nav-item" data-route="worlds">
+            <span class="nav-item__icon" data-icon="globe"></span>
+            <span class="nav-item__label">Worlds</span>
+          </a>
+          <a href="#lore" class="nav-item" data-route="lore">
+            <span class="nav-item__icon" data-icon="book"></span>
+            <span class="nav-item__label">Lore</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group__label">Future Modules</div>
+          <a href="#relationships" class="nav-item nav-item--future" data-route="relationships">
+            <span class="nav-item__icon" data-icon="network"></span>
+            <span class="nav-item__label">Relationships</span>
+            <span class="nav-item__tag">Soon</span>
+          </a>
+          <a href="#timeline" class="nav-item nav-item--future" data-route="timeline">
+            <span class="nav-item__icon" data-icon="clock"></span>
+            <span class="nav-item__label">Timeline</span>
+            <span class="nav-item__tag">Soon</span>
+          </a>
+          <a href="#stories" class="nav-item nav-item--future" data-route="stories">
+            <span class="nav-item__icon" data-icon="feather"></span>
+            <span class="nav-item__label">Stories &amp; Chapters</span>
+            <span class="nav-item__tag">Soon</span>
+          </a>
+          <a href="#continuity" class="nav-item nav-item--future" data-route="continuity">
+            <span class="nav-item__icon" data-icon="shield"></span>
+            <span class="nav-item__label">Continuity</span>
+            <span class="nav-item__tag">Soon</span>
+          </a>
+        </div>
+
+        <div class="nav-group nav-group--bottom">
+          <div class="nav-group__label">System</div>
+          <a href="#settings" class="nav-item" data-route="settings">
+            <span class="nav-item__icon" data-icon="settings"></span>
+            <span class="nav-item__label">Settings</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="local-badge" title="All data is stored locally on your computer">
+          <span class="local-badge__dot"></span>
+          <span>Local-First &middot; Offline Ready</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn topbar__menu" id="menu-toggle" type="button" aria-label="Open navigation">
+            <span data-icon="menu"></span>
+          </button>
+          <div class="topbar__heading">
+            <h1 class="topbar__title" id="page-title">Dashboard</h1>
+            <p class="topbar__subtitle" id="page-subtitle">Your local cosmic command center</p>
+          </div>
+        </div>
+        <div class="topbar__actions" id="topbar-actions">
+          <button class="btn btn--ghost btn--sm" type="button" id="quick-new-project">
+            <span data-icon="plus"></span>
+            <span>New Project</span>
+          </button>
+          <button class="btn btn--primary btn--sm" type="button" id="quick-new-universe">
+            <span data-icon="orbit"></span>
+            <span>New Universe</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="app-view" tabindex="-1">
+        <!-- View content is rendered dynamically by js/router.js -->
+        <div class="loading-state">
+          <div class="cosmic-spinner"></div>
+          <p>Initializing Storyverse...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Portal -->
+  <div id="modal-root" aria-live="polite"></div>
+
+  <!-- Toast Notification Portal -->
+  <div id="toast-root" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

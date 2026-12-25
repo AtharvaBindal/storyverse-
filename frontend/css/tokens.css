@@ -1,0 +1,116 @@
+/* Design tokens for Storyverse themes (default: Cosmic) */
+
+:root,
+[data-theme="cosmic"] {
+  --bg-deep: #050712;
+  --bg-base: #090d20;
+  --bg-elevated: rgba(16, 21, 46, 0.68);
+  --bg-elevated-strong: rgba(19, 25, 56, 0.88);
+  --bg-surface-hover: rgba(30, 38, 82, 0.62);
+  --bg-input: rgba(7, 10, 26, 0.72);
+  --bg-sidebar: rgba(7, 10, 26, 0.82);
+
+  --border-subtle: rgba(148, 163, 255, 0.14);
+  --border-strong: rgba(167, 139, 250, 0.34);
+  --border-glow: rgba(168, 85, 247, 0.48);
+
+  --text-primary: #f4f3ff;
+  --text-secondary: #b6b8d6;
+  --text-muted: #7c81a8;
+  --text-inverse: #090717;
+
+  --accent-primary: #8b5cf6;
+  --accent-primary-bright: #a855f7;
+  --accent-secondary: #c084fc;
+  --accent-cyan: #38bdf8;
+  --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 52%, #6366f1 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.22) 0%, rgba(168, 85, 247, 0.12) 50%, rgba(56, 189, 248, 0.08) 100%);
+
+  --orb-1: rgba(124, 58, 237, 0.24);
+  --orb-2: rgba(56, 189, 248, 0.12);
+  --orb-3: rgba(168, 85, 247, 0.14);
+
+  --success: #34d399;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --warning: #fbbf24;
+  --warning-bg: rgba(251, 191, 36, 0.12);
+  --danger: #fb7185;
+  --danger-bg: rgba(251, 113, 133, 0.14);
+  --info: #60a5fa;
+  --info-bg: rgba(96, 165, 250, 0.12);
+
+  --shadow-sm: 0 4px 16px rgba(3, 5, 16, 0.35);
+  --shadow-md: 0 12px 34px rgba(3, 5, 16, 0.48);
+  --shadow-lg: 0 24px 64px rgba(2, 4, 14, 0.68);
+  --shadow-glow: 0 0 28px rgba(139, 92, 246, 0.28);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --sidebar-width: 268px;
+  --topbar-height: 76px;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", ui-monospace, monospace;
+
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-med: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Theme Variant: Deep Nebula */
+[data-theme="nebula"] {
+  --bg-deep: #090414;
+  --bg-base: #120826;
+  --bg-elevated: rgba(28, 14, 54, 0.68);
+  --bg-elevated-strong: rgba(34, 18, 66, 0.9);
+  --bg-surface-hover: rgba(54, 28, 96, 0.62);
+  --bg-input: rgba(14, 7, 30, 0.75);
+  --bg-sidebar: rgba(13, 6, 28, 0.84);
+
+  --border-subtle: rgba(216, 180, 254, 0.16);
+  --border-strong: rgba(232, 121, 249, 0.36);
+  --border-glow: rgba(232, 121, 249, 0.5);
+
+  --accent-primary: #c026d3;
+  --accent-primary-bright: #e879f9;
+  --accent-secondary: #f0abfc;
+  --accent-cyan: #a78bfa;
+  --accent-gradient: linear-gradient(135deg, #9333ea 0%, #c026d3 52%, #ec4899 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(147, 51, 234, 0.24) 0%, rgba(192, 38, 211, 0.14) 50%, rgba(236, 72, 153, 0.08) 100%);
+
+  --orb-1: rgba(192, 38, 211, 0.26);
+  --orb-2: rgba(139, 92, 246, 0.16);
+  --orb-3: rgba(236, 72, 153, 0.14);
+  --shadow-glow: 0 0 30px rgba(192, 38, 211, 0.3);
+}
+
+/* Theme Variant: Eclipse Slate */
+[data-theme="eclipse"] {
+  --bg-deep: #06070a;
+  --bg-base: #0c0e14;
+  --bg-elevated: rgba(18, 21, 30, 0.76);
+  --bg-elevated-strong: rgba(22, 26, 38, 0.94);
+  --bg-surface-hover: rgba(34, 40, 56, 0.68);
+  --bg-input: rgba(10, 12, 18, 0.8);
+  --bg-sidebar: rgba(10, 12, 18, 0.88);
+
+  --border-subtle: rgba(165, 174, 200, 0.14);
+  --border-strong: rgba(139, 92, 246, 0.3);
+  --border-glow: rgba(167, 139, 250, 0.42);
+
+  --accent-primary: #7c3aed;
+  --accent-primary-bright: #9d6eff;
+  --accent-secondary: #c4b5fd;
+  --accent-cyan: #7dd3fc;
+  --accent-gradient: linear-gradient(135deg, #5b21b6 0%, #7c3aed 55%, #4f46e5 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(124, 58, 237, 0.16) 0%, rgba(99, 102, 241, 0.08) 100%);
+
+  --orb-1: rgba(99, 102, 241, 0.12);
+  --orb-2: rgba(124, 58, 237, 0.08);
+  --orb-3: rgba(56, 189, 248, 0.06);
+  --shadow-glow: 0 0 22px rgba(124, 58, 237, 0.2);
+}
